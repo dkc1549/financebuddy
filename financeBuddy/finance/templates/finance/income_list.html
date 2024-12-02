@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Income List{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Income Records</h1>
+<a href="{% url 'finance:add_income' %}" class="btn btn-primary mb-3">Add Income</a>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Amount</th>
+            <th>Source</th>
+            <th>Description</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for income in incomes %}
+        <tr>
+            <td>{{ income.amount }}</td>
+            <td>{{ income.source }}</td>
+            <td>{{ income.description }}</td>
+            <td>{{ income.created_at }}</td>
+            <td>
+                <a href="{% url 'finance:edit_income' income.id %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'finance:delete_income' income.id %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No income records found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
