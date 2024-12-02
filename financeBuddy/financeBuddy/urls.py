@@ -22,7 +22,7 @@ urlpatterns = [
     
     # Core app URLs
     path('users/', include('users.urls')),
-    path('finance/', include('finace.urls')),
+    path('finance/', include('finance.urls')),
     path('logs/', include('logs.urls')),
     path('alerts/', include('alerts.urls')),
     path('dashboard/', include('dashboard.urls')),
