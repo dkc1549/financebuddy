@@ -20,6 +20,7 @@ from django.contrib.auth import views as auth_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', include('landing.urls')),  # Landing page at root URL
     
     # Core app URLs
     path('users/', include('django.contrib.auth.urls')),
