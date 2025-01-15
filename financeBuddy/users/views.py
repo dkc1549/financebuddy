@@ -27,12 +27,12 @@ def update_profile(request):
             profile.address = request.POST.get('address', profile.address)
             profile.save()
             messages.success(request, 'Profile updated successfully!')
-            return redirect('users:user_profile')
+            return redirect('users:profile')
 
     except Exception as e:
         messages.error(request, f"An error occurred: {e}")
 
-    return render(request, 'users/update_profile.html', {'profile': profile})
+    return render(request, 'users/profile.html', {'profile': profile})
 
 
 @login_required
@@ -60,14 +60,14 @@ def change_password(request):
 
 def login_user(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
+        email = request.POST.get('email')
         password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
+        user = authenticate(request, email=email, password=password)
 
         if user is not None:
             login(request, user)
             messages.success(request, "Logged in successfully!")
-            return redirect('users:user_profile')
+            return redirect('users:profile')
         else:
             messages.error(request, "Invalid username or password.")
 
@@ -79,9 +79,7 @@ def register_user(request):
         username = request.POST.get('username')
         email = request.POST.get('email')
         password = request.POST.get('password')
-        confirm_password = request.POST.get('confirm_password')
-        
-        return HttpResponse(confirm_password)
+        confirm_password = request.POST.get('confirmPassword')
 
         if password != confirm_password:
             messages.error(request, "Passwords do not match.")
