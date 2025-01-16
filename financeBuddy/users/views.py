@@ -59,6 +59,9 @@ def change_password(request):
 
 
 def login_user(request):
+    if request.user.is_authenticated:
+        return redirect('users:profile')  # Redirect to user profile or home
+    
     if request.method == 'POST':
         email = request.POST.get('email')
         password = request.POST.get('password')
@@ -75,6 +78,9 @@ def login_user(request):
 
 
 def register_user(request):
+    if request.user.is_authenticated:
+        return redirect('users:profile')  # Redirect to user profile or home
+    
     if request.method == 'POST':
         username = request.POST.get('username')
         email = request.POST.get('email')
