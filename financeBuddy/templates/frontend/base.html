@@ -1,0 +1,18 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    {% include 'frontend/partials/header.html' %}
+  </head>
+  <body>
+    <!-- Navbar -->
+    {% include 'frontend/partials/navbar.html' %}
+
+    {% block content %}
+
+    {% endblock %}
+
+    <!-- Footer -->
+    {% include 'frontend/partials/footer.html' %}
+  </body>
+</html>
