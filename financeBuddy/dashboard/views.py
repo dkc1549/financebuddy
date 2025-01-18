@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 
-@login_required
+# @login_required
 def overview(request):
     # Mock data for the dashboard; replace with real analytics
     analytics = {
@@ -11,7 +11,7 @@ def overview(request):
         'total_expenses': 3000,
         'savings': 2000,
     }
-    return render(request, 'dashboard/overview.html', analytics)
+    return render(request, 'dashboard/index.html', analytics)
    
    
 @login_required
