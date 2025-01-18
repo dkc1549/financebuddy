@@ -10,6 +10,11 @@ def alert_list(request):
     return render(request, 'alerts/alert_list.html', {'alerts': alerts})
 
 @login_required
+def alert_detail(request, pk):
+    alert = get_object_or_404(Warning, pk=pk, user=request.user)
+    return render(request, 'alerts/alert_detail.html', {'alert': alert})
+
+@login_required
 def resolve_alert(request, alert_id):
     alert = get_object_or_404(Warning, id=alert_id, user=request.user)
     alert.resolved = True

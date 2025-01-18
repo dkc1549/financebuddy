@@ -39,6 +39,11 @@ def add_expense(request):
     return render(request, 'finance/add_expense.html', {'categories': categories})
 
 @login_required
+def expense_detail(request, pk):
+    expense = get_object_or_404(Expense, pk=pk, user=request.user)
+    return render(request, 'finance/expense_detail.html', {'expense': expense})
+
+@login_required
 def monthly_limit_list(request):
     limits = MonthlyLimit.objects.filter(user=request.user)
     return render(request, 'finance/monthly_limit_list.html', {'limits': limits})

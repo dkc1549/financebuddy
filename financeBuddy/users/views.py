@@ -70,7 +70,7 @@ def login_user(request):
         if user is not None:
             login(request, user)
             messages.success(request, "Logged in successfully!")
-            return redirect('users:profile')
+            return redirect('dashboard:overview')
         else:
             messages.error(request, "Invalid username or password.")
 

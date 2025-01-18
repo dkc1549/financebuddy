@@ -1,11 +1,18 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from finance.models import Expense, Income
+from django.db.models import Sum
 
 # Create your views here.
 
-# @login_required
+@login_required
 def overview(request):
     # Mock data for the dashboard; replace with real analytics
+    # Get total expenses and income from the database
+    total_expense = Expense.objects.filter(user=request.user).aggregate(total=Sum('amount'))['total'] or 0
+    total_income = Income.objects.filter(user=request.user).aggregate(total=Sum('amount'))['total'] or 0
+    
+    
     analytics = {
         'total_income': 5000,
         'total_expenses': 3000,

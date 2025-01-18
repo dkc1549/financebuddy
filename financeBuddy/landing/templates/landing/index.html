@@ -1,215 +1,217 @@
+{% extends "frontend/base.html" %} 
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Finance Buddy</title>
-    <link rel="stylesheet" href="{% static 'css/landing.css' %}" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <!-- Navbar -->
-    <nav class="navbar">
-      <div class="logo">
-        <img src="{% static 'images/logo.png' %}" alt="Finance Buddy Logo" />
-      </div>
-      <button
-        class="navbar-toggle"
-        id="navbar-toggle"
-        aria-label="Toggle navigation"
-      >
-        <i class="fas fa-bars">x</i>
-      </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="{% url 'users:login' %}" class="btn btn-primary">Login</a></li>
-        <li><a href="{% url 'users:signup' %}" class="btn btn-primary">SignUp</a></li>
-      </ul>
-    </nav>
+{% block title %}Finance Buddy - Home{% endblock %} 
+{% block content %}
+<!-- Hero Section -->
+<section id="home" class="hero">
+  <div class="hero-overlay">
+    <div class="hero-content">
+      <h1>Welcome to <span>Finance Buddy</span></h1>
+      <p>
+        Your ultimate solution for managing expenses, tracking income, and
+        staying financially sound.
+      </p>
+      <a href="{% url "users:signup" %}" class="btn btn-highlight">Get Started</a>
+    </div>
+  </div>
+</section>
 
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-      <div class="hero-overlay">
-        <div class="hero-content">
-          <h1>Welcome to <span>Finance Buddy</span></h1>
-          <p>
-            Your ultimate solution for managing expenses, tracking income, and
-            staying financially sound.
-          </p>
-          <a href="/users/signup" class="btn btn-highlight">Get Started</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features Section -->
-    <section id="features" class="features">
-      <div class="container">
-        <h2>Features</h2>
-        <div class="feature-list">
-          <div class="feature-item">
-            <img
-              src="{% static 'images/landing/feature-1.jpg' %}"
-              alt="Expense Tracking"
-            />
-            <h5>Track Expenses</h5>
-            <p>
-              Easily record and monitor your daily, weekly, and monthly
-              expenses.
-            </p>
-          </div>
-          <div class="feature-item">
-            <img
-              src="{% static 'images/landing/feature-2.jpg' %}"
-              alt="Income Management"
-            />
-            <h5>Manage Income</h5>
-            <p>Keep track of all your income sources in one place.</p>
-          </div>
-          <div class="feature-item">
-            <img
-              src="{% static 'images/landing/feature-3.jpg' %}"
-              alt="Financial Insights"
-            />
-            <h5>Financial Insights</h5>
-            <p>
-              Get detailed insights and graphs to understand your financial
-              status.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- About Us Section -->
-    <section id="about" class="about">
-      <div class="container">
-        <h2>About Us</h2>
-        <div class="about-content">
-          <img
-            src="{% static 'images/landing/about.jpg' %}"
-            alt="About Finance Buddy"
-          />
-          <p>
-            Finance Buddy is a comprehensive financial management platform
-            designed to help individuals stay in control of their finances. From
-            tracking expenses to visualizing income and expense trends, we
-            provide all the tools you need to make informed financial decisions.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Testimonials Section -->
-    <section id="testimonials" class="testimonials">
-      <div class="container">
-        <h2>What Our Users Say</h2>
-        <div class="testimonial-list">
-          <div class="testimonial-item">
-            <p>
-              "Finance Buddy has completely changed the way I manage my
-              expenses! Highly recommend."
-            </p>
-            <h5>- Jane Doe</h5>
-          </div>
-          <div class="testimonial-item">
-            <p>
-              "The graphs and insights are fantastic. I now have a clear picture
-              of my financial health."
-            </p>
-            <h5>- John Smith</h5>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="contact">
-      <div class="container">
-        <h2>Contact Us</h2>
-        <div class="underline"></div>
+<!-- Features Section -->
+<section id="features" class="features">
+  <div class="container">
+    <h2>Features</h2>
+    <div class="feature-list">
+      <div class="feature-item">
+        <img
+          src="{% static 'images/landing/feature-1.jpg' %}"
+          alt="Expense Tracking"
+        />
+        <h5>Track Expenses</h5>
         <p>
-          If you have any questions or feedback, feel free to reach out to us.
+          Easily record and monitor your daily, weekly, and monthly expenses.
         </p>
-        <form action="#">
-          <div class="form-group">
-            <i class="fas fa-user"></i>
-            <input type="text" placeholder="Your Name" required />
-          </div>
-          <div class="form-group">
-            <i class="fas fa-envelope"></i>
-            <input type="email" placeholder="Your Email" required />
-          </div>
-          <div class="form-group">
-            <i class="fas fa-comment"></i>
-            <textarea placeholder="Your Message" required></textarea>
-          </div>
-          <button type="submit" class="btn btn-submit">Send Message</button>
-        </form>
       </div>
-    </section>
+      <div class="feature-item">
+        <img
+          src="{% static 'images/landing/feature-2.jpg' %}"
+          alt="Income Management"
+        />
+        <h5>Manage Income</h5>
+        <p>Keep track of all your income sources in one place.</p>
+      </div>
+      <div class="feature-item">
+        <img
+          src="{% static 'images/landing/feature-3.jpg' %}"
+          alt="Financial Insights"
+        />
+        <h5>Financial Insights</h5>
+        <p>
+          Get detailed insights and graphs to understand your financial status.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- Footer -->
-    <footer>
-      <div class="container">
-        <p>&copy; 2025 Finance Buddy. All rights reserved.</p>
-        <div class="social-links">
-          <a href="#"><i class="fab fa-facebook-f"></i></a>
-          <a href="#"><i class="fab fa-twitter"></i></a>
-          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+<!-- About Us Section -->
+<section id="about" class="about">
+  <div class="container">
+    <h2>About Us</h2>
+    <div class="about-content">
+      <img
+        src="{% static 'images/landing/about.jpg' %}"
+        alt="About Finance Buddy"
+      />
+      <p>
+        Finance Buddy is a comprehensive financial management platform designed
+        to help individuals stay in control of their finances. From tracking
+        expenses to visualizing income and expense trends, we provide all the
+        tools you need to make informed financial decisions.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials Section -->
+<section id="testimonials" class="testimonials">
+  <div class="container">
+    <h2>What Our Users Say</h2>
+    <div class="testimonial-list">
+      <div class="testimonial-item">
+        <p>
+          "Finance Buddy has completely changed the way I manage my expenses!
+          Highly recommend."
+        </p>
+        <h5>- Jane Doe</h5>
+      </div>
+      <div class="testimonial-item">
+        <p>
+          "The graphs and insights are fantastic. I now have a clear picture of
+          my financial health."
+        </p>
+        <h5>- John Smith</h5>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Teams Section -->
+<section id="teams" class="teams">
+  <div class="container">
+    <h2>Meet Our Team</h2>
+    <p class="section-description">
+      Our team of dedicated professionals is here to help you achieve your financial goals.
+    </p>
+    <div class="team-list">
+      <div class="team-member">
+        <img src="{% static 'images/teams/team-1.jpg' %}" alt="Team Member 1" />
+        <h5>Jane Doe</h5>
+        <p>CEO & Founder</p>
+        <div class="social-icons">
+          <a href="#" class="fab fa-linkedin"></a>
+          <a href="#" class="fab fa-twitter"></a>
+          <a href="#" class="fab fa-facebook"></a>
         </div>
       </div>
-    </footer>
+      <div class="team-member">
+        <img src="{% static 'images/teams/team-2.jpg' %}" alt="Team Member 2" />
+        <h5>John Smith</h5>
+        <p>Chief Technology Officer</p>
+        <div class="social-icons">
+          <a href="#" class="fab fa-linkedin"></a>
+          <a href="#" class="fab fa-twitter"></a>
+          <a href="#" class="fab fa-facebook"></a>
+        </div>
+      </div>
+      <div class="team-member">
+        <img src="{% static 'images/teams/team-3.jpg' %}" alt="Team Member 3" />
+        <h5>Emily Johnson</h5>
+        <p>Finance Expert</p>
+        <div class="social-icons">
+          <a href="#" class="fab fa-linkedin"></a>
+          <a href="#" class="fab fa-twitter"></a>
+          <a href="#" class="fab fa-facebook"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- Scroll to Top Button -->
-    <button id="scrollToTop" title="Go to top">
-      <i class="fas fa-chevron-up"></i>
-    </button>
 
-    <!-- JavaScript -->
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        const scrollToTopBtn = document.getElementById("scrollToTop");
-        const toggleButton = document.getElementById("navbar-toggle");
-        const navLinks = document.getElementById("nav-links");
+<!-- FAQ Section -->
+<section id="faq" class="faq">
+  <div class="container">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question">
+          What is Finance Buddy? 
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+          <p>
+            Finance Buddy is a financial management platform that helps you track your income, expenses, and financial health effortlessly.
+          </p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          How do I sign up?
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+          <p>
+            You can sign up by clicking the "Get Started" button at the top or visiting our Sign-Up page.
+          </p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          Is Finance Buddy free to use?
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+          <p>
+            Yes, Finance Buddy offers a free plan with essential features. Advanced features are available in our premium plan.
+          </p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">
+          Can I export my financial data?
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="faq-answer">
+          <p>
+            Absolutely! You can export your financial data in various formats like CSV and PDF.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        window.onscroll = function () {
-          if (
-            document.body.scrollTop > 100 ||
-            document.documentElement.scrollTop > 100
-          ) {
-            scrollToTopBtn.style.display = "block";
-          } else {
-            scrollToTopBtn.style.display = "none";
-          }
-        };
-
-        scrollToTopBtn.onclick = function () {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-
-        // Toggle navbar on button click
-        toggleButton.addEventListener("click", () => {
-          navLinks.classList.toggle("active");
-        });
-
-        // Close navbar when a link is clicked
-        navLinks.addEventListener("click", (event) => {
-          if (event.target.tagName === "A") {
-            navLinks.classList.remove("active");
-          }
-        });
-      });
-    </script>
-  </body>
-</html>
+<!-- Contact Section -->
+<section id="contact" class="contact">
+  <div class="container">
+    <h2>Contact Us</h2>
+    <div class="underline"></div>
+    <p>If you have any questions or feedback, feel free to reach out to us.</p>
+    <form action="#">
+      <div class="form-group">
+        <i class="fas fa-user"></i>
+        <input type="text" placeholder="Your Name" required />
+      </div>
+      <div class="form-group">
+        <i class="fas fa-envelope"></i>
+        <input type="email" placeholder="Your Email" required />
+      </div>
+      <div class="form-group">
+        <i class="fas fa-comment"></i>
+        <textarea placeholder="Your Message" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-submit">Send Message</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
