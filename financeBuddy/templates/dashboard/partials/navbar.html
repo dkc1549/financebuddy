@@ -32,7 +32,7 @@
                     </div>
                 </a>
             {% endfor %}
-            <a class="dropdown-item text-center small text-gray-500" href="{% url 'alerts:alert_list' %}">Show All Alerts</a>
+            <a class="dropdown-item text-center small text-gray-500" href="{% url 'alerts:index' %}">Show All Alerts</a>
         </div>
     </li>
 
@@ -52,21 +52,21 @@
         </a>
         <!-- Dropdown - Messages -->
         <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-            aria-labelledby="messagesDropdown">
-            <h6 class="dropdown-header">Message Center</h6>
-            {% for message in messages %}
-                <a class="dropdown-item d-flex align-items-center" href="{% url 'messages:message_detail' message.id %}">
+            aria-labelledby="notificationsDropdown">
+            <h6 class="dropdown-header">Notification Center</h6>
+            {% for notification in notifications %}
+                <a class="dropdown-item d-flex align-items-center" href="{% url 'notifications:notification_detail' notification.id %}">
                     <div class="dropdown-list-image mr-3">
-                        <img class="rounded-circle" src="{{ message.sender.profile_picture.url }}" alt="...">
-                        <div class="status-indicator {% if message.read %}bg-success{% else %}bg-warning{% endif %}"></div>
+                        <img class="rounded-circle" src="{{ notification.sender.profile_picture.url }}" alt="...">
+                        <div class="status-indicator {% if notification.read %}bg-success{% else %}bg-warning{% endif %}"></div>
                     </div>
                     <div class="font-weight-bold">
-                        <div class="text-truncate">{{ message.subject }}</div>
-                        <div class="small text-gray-500">{{ message.sender.username }} · {{ message.timestamp }}</div>
+                        <div class="text-truncate">{{ notification.subject }}</div>
+                        <div class="small text-gray-500">{{ notification.sender.username }} · {{ notification.timestamp }}</div>
                     </div>
                 </a>
             {% endfor %}
-            <a class="dropdown-item text-center small text-gray-500" href="{% url 'messages:message_list' %}">Read More Messages</a>
+            <a class="dropdown-item text-center small text-gray-500" href="{% url 'notifications:index' %}">Read More Notifications</a>
         </div>
     </li>
 

@@ -13,6 +13,7 @@ class Warning(models.Model):
     status = models.CharField(max_length=15, choices=STATUS_CHOICE)
     message = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+    read = models.BooleanField(default=False)
     
     class Meta:
         unique_together = ('user', 'week_start')
