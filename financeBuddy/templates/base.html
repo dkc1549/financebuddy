@@ -11,7 +11,22 @@
     />
     <link href="{% static 'css/style.css' %}" rel="stylesheet" />
     {% block extra_css %}{% endblock %}
+
+    <style>
+      body{
+        background-color: antiquewhite;
+    }
+    
+    nav{
+        border: 1rem solid black;
+      }
+
+      
+
+  </style>
+
   </head>
+
   <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
       <div class="container-fluid">
@@ -44,9 +59,7 @@
             <li class="nav-item">
               <a class="nav-link" href="{% url 'users:profile' %}">Profile</a>
             </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'users:logout' %}">Logout</a>
-            </li>
+
           </ul>
         </div>
       </div>
