@@ -1,9 +1,10 @@
-{% extends 'base.html' %}
+{% extends 'dashboard/base.html' %}
 
 {% block title %}Expense List{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">Expense Records</h1>
+<div class="container-fluid">
+    <h1 class="mb-4">Expense Records</h1>
 <a href="{% url 'finance:add_expense' %}" class="btn btn-primary mb-3">Add Expense</a>
 <table class="table table-bordered">
     <thead>
@@ -34,4 +35,5 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% endblock %}

@@ -30,10 +30,20 @@ def add_expense(request):
     categories = ExpenseCategory.objects.all()
     if request.method == 'POST':
         amount = request.POST['amount']
-        category_id = request.POST['category']
-        category = get_object_or_404(ExpenseCategory, id=category_id)
+        category_name = request.POST['category'].strip()
         description = request.POST['description']
-        Expense.objects.create(user=request.user, amount=amount, category=category, description=description)
+
+        # Check if the category exists, otherwise create it
+        category, created = ExpenseCategory.objects.get_or_create(category_name=category_name)
+
+        # Create the Expense object
+        Expense.objects.create(
+            user=request.user,
+            amount=amount,
+            category=category,
+            description=description
+        )
+
         return redirect('finance:expense_list')
 
     return render(request, 'finance/add_expense.html', {'categories': categories})
