@@ -1,19 +1,29 @@
-{% extends 'base.html' %}
+{% extends 'dashboard/base.html' %}
 
 {% block title %}Add Income{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">Add New Income</h1>
-<form method="post">
-    {% csrf_token %}
-    {% for field in form %}
+<div class="container-fluid">
+    <h1 class="mb-4">Add Income</h1>
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
         <div class="mb-3">
-            {{ field.label_tag }}
-            {{ field }}
-            {{ field.errors }}
+            <label for="source" class="form-label">Source</label>
+            <input type="text" class="form-control" id="source" name="source" required>
         </div>
-    {% endfor %}
-    <button type="submit" class="btn btn-primary">Add Income</button>
-    <a href="{% url 'finance:income_list' %}" class="btn btn-secondary">Cancel</a>
-</form>
+        <div class="mb-3">
+            <label for="amount" class="form-label">Amount</label>
+            <input type="number" class="form-control" id="amount" name="amount" required>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Income</button>
+        <a href="{% url 'finance:income_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
 {% endblock %}
