@@ -1,0 +1,37 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Monthly Limit List{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Monthly Limits</h1>
+    <a href="{% url 'finance:add_monthly_limit' %}" class="btn btn-primary mb-3">Add Monthly Limit</a>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th>Year</th>
+                <th>Limit Amount</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for limit in monthly_limits %}
+            <tr>
+                <td>{{ limit.month }}</td>
+                <td>{{ limit.year }}</td>
+                <td>{{ limit.limit_amount }}</td>
+                <td>
+                    <a href="{% url 'finance:edit_monthly_limit' limit.id %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'finance:delete_monthly_limit' limit.id %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No monthly limits found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
