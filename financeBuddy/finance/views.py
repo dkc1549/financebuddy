@@ -219,7 +219,8 @@ def add_category(request):
 
 @login_required
 def category_list(request):
-    categories = ExpenseCategory.objects.filter(user=request.user).order_by('category_name')
+    # categories = ExpenseCategory.objects.filter(user=request.user).order_by('category_name')
+    categories = []
     return render(request, 'finance/category_list.html', {'categories': categories})
 
 

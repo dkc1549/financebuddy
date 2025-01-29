@@ -1,6 +1,6 @@
-{% extends 'dashboard/base.html' %}
+{% extends "dashboard/base.html" %}
 
-{% block title %}Category List{% endblock %}
+{% block title %}Category List{% endblock title %}
 
 {% block content %}
 <div class="container-fluid">
@@ -14,7 +14,7 @@
             </tr>
         </thead>
         <tbody>
-            {% for category in categories %}
+            {% comment %} {% for category in categories %}
             <tr>
                 <td>{{ category.category_name }}</td>
                 <td>
@@ -26,8 +26,8 @@
             <tr>
                 <td colspan="2">No categories found.</td>
             </tr>
-            {% endfor %}
+            {% endfor %} {% endcomment %}
         </tbody>
     </table>
 </div>
-{% endblock %}
+{% endblock content %}
