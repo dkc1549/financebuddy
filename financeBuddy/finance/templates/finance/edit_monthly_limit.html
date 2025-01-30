@@ -1,0 +1,32 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Edit Monthly Limit{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Edit Monthly Limit</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="month" class="form-label">Month</label>
+            <select class="form-control" id="month" name="month" required>
+                {% for month, name in MONTHS.items %}
+                <option value="{{ month }}" {% if month == monthly_limit.month %}selected{% endif %}>
+                    {{ name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="year" class="form-label">Year</label>
+            <input type="number" class="form-control" id="year" name="year" value="{{ monthly_limit.year }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="limit_amount" class="form-label">Limit Amount</label>
+            <input type="number" class="form-control" id="limit_amount" name="limit_amount" value="{{ monthly_limit.limit_amount }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{% url 'finance:monthly_limit_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

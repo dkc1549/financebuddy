@@ -1,0 +1,38 @@
+{% load static %}
+<nav class="navbar">
+  <div class="logo">
+    <img src="{% static 'images/logo.jpeg' %}" alt="Finance Buddy Logo" />
+  </div>
+  <button
+    class="navbar-toggle"
+    id="navbar-toggle"
+    aria-label="Toggle navigation"
+  >
+    <i class="fas fa-bars"></i>
+  </button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+
+    {% if user.is_authenticated %}
+    <!-- Navigation links for authenticated users -->
+    <li class="nav-item">
+      <a class="nav-link" href="{% url 'dashboard:overview' %}">Dashboard</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{% url 'users:profile' %}">Profile</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" href="{% url 'users:logout' %}">Logout</a>
+    </li>
+    {% else %}
+    <!-- Navigation links for unauthenticated users -->
+    <li><a href="{% url 'users:login' %}" class="btn btn-primary">Login</a></li>
+    <li>
+      <a href="{% url 'users:signup' %}" class="btn btn-primary">Sign Up</a>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
