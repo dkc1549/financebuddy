@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Income, Expense, MonthlyLimit, ExpenseCategory
+from datetime import datetime
 
 # Incomes
 @login_required
@@ -124,46 +125,87 @@ def delete_expense(request, pk):
 # Monthly limits
 @login_required
 def monthly_limit_list(request):
-    monthly_limits = MonthlyLimit.objects.filter(user=request.user).order_by('-year', '-month')
-    return render(request, 'finance/monthly_limit_list.html', {'monthly_limits': monthly_limits})
+    """Display all monthly limits for the logged-in user."""
+    limits = MonthlyLimit.objects.filter(user=request.user).order_by('-month_year')
+    return render(request, 'finance/monthly_limit_list.html', {'limits': limits})
 
 @login_required
 def add_monthly_limit(request):
+    """Handle adding a new monthly limit."""
     if request.method == 'POST':
-        month = request.POST.get('month')
-        year = request.POST.get('year')
-        limit_amount = request.POST.get('limit_amount')
+        month_year = request.POST.get('month_year')  # Example: "2025-02"
+        monthly_limit = request.POST.get('monthly_limit')
 
-        MonthlyLimit.objects.create(user=request.user, month=month, year=year, limit_amount=limit_amount)
-        messages.success(request, 'Monthly limit set successfully.')
+        if not month_year or not monthly_limit:
+            messages.error(request, "All fields are required.")
+            return redirect('finance:add_monthly_limit')
 
+        try:
+            # Convert "YYYY-MM" to "YYYY-MM-01" (first day of the month)
+            month_year = datetime.strptime(month_year + "-01", "%Y-%m-%d").date()
+            monthly_limit = float(monthly_limit)
+
+            if monthly_limit <= 0:
+                messages.error(request, "Monthly limit must be greater than zero.")
+                return redirect('finance:add_monthly_limit')
+
+        except ValueError:
+            messages.error(request, "Invalid input format.")
+            return redirect('finance:add_monthly_limit')
+
+        # Prevent duplicate entries for the same user & month
+        if MonthlyLimit.objects.filter(user=request.user, month_year=month_year).exists():
+            messages.error(request, "You have already set a limit for this month.")
+            return redirect('finance:add_monthly_limit')
+
+        MonthlyLimit.objects.create(user=request.user, month_year=month_year, monthly_limit=monthly_limit)
+        messages.success(request, "Monthly limit added successfully!")
         return redirect('finance:monthly_limit_list')
 
-    return render(request, 'finance/add_monthly_limit.html')
+    return render(request, 'finance/monthly_limit_form.html', {'title': 'Add Monthly Limit'})
+
 
 @login_required
 def edit_monthly_limit(request, pk):
-    monthly_limit = get_object_or_404(MonthlyLimit, pk=pk, user=request.user)
+    """Handle editing an existing monthly limit."""
+    limit = get_object_or_404(MonthlyLimit, pk=pk, user=request.user)
 
     if request.method == 'POST':
-        monthly_limit.month = request.POST.get('month')
-        monthly_limit.year = request.POST.get('year')
-        monthly_limit.limit_amount = request.POST.get('limit_amount')
-        monthly_limit.save()
-        messages.success(request, 'Monthly limit updated successfully.')
+        month_year = request.POST.get('month_year')
+        monthly_limit = request.POST.get('monthly_limit')
 
+        if not month_year or not monthly_limit:
+            messages.error(request, "All fields are required.")
+            return redirect('finance:edit_monthly_limit', pk=pk)
+
+        try:
+            # Convert "YYYY-MM" to "YYYY-MM-01"
+            month_year = datetime.strptime(month_year + "-01", "%Y-%m-%d").date()
+            monthly_limit = float(monthly_limit)
+
+            if monthly_limit <= 0:
+                messages.error(request, "Monthly limit must be greater than zero.")
+                return redirect('finance:edit_monthly_limit', pk=pk)
+
+        except ValueError:
+            messages.error(request, "Invalid input format.")
+            return redirect('finance:edit_monthly_limit', pk=pk)
+
+        limit.month_year = month_year
+        limit.monthly_limit = monthly_limit
+        limit.save()
+        messages.success(request, "Monthly limit updated successfully!")
         return redirect('finance:monthly_limit_list')
 
-    return render(request, 'finance/edit_monthly_limit.html', {'monthly_limit': monthly_limit})
+    return render(request, 'finance/monthly_limit_form.html', {'title': 'Edit Monthly Limit', 'limit': limit})
 
 @login_required
 def delete_monthly_limit(request, pk):
-    monthly_limit = get_object_or_404(MonthlyLimit, pk=pk, user=request.user)
-    if request.method == 'POST':
-        monthly_limit.delete()
-        messages.success(request, 'Monthly limit deleted successfully.')
-        return redirect('finance:monthly_limit_list')
-    return render(request, 'finance/delete_monthly_limit.html', {'monthly_limit': monthly_limit})
+    """Delete a monthly limit."""
+    limit = get_object_or_404(MonthlyLimit, pk=pk, user=request.user)
+    limit.delete()
+    messages.success(request, "Monthly limit deleted successfully!")
+    return redirect('finance:monthly_limit_list')
 
 
 # Categories
