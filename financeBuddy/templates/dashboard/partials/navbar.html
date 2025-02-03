@@ -1,74 +1,110 @@
-<nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-    <!-- Other navbar content -->
+<nav
+  class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow"
+>
+  <!-- Other navbar content -->
 
-    <!-- Nav Item - Alerts -->
-    <li class="nav-item dropdown no-arrow mx-1">
-        <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
-            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <i class="fas fa-bell fa-fw"></i>
-            <!-- Counter - Alerts -->
-            <span class="badge badge-danger badge-counter">
-                {% if unread_alerts_count > 0 %}
-                    {{ unread_alerts_count }}+
-                {% else %}
-                    0
-                {% endif %}
-            </span>
-        </a>
-        <!-- Dropdown - Alerts -->
-        <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-            aria-labelledby="alertsDropdown">
-            <h6 class="dropdown-header">Alerts Center</h6>
-            {% for alert in alerts %}
-                <a class="dropdown-item d-flex align-items-center" href="{% url 'alerts:alert_detail' alert.id %}">
-                    <div class="mr-3">
-                        <div class="icon-circle bg-primary">
-                            <i class="fas fa-file-alt text-white"></i>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="small text-gray-500">{{ alert.created_at }}</div>
-                        <span class="font-weight-bold">{{ alert.message }}</span>
-                    </div>
-                </a>
-            {% endfor %}
-            <a class="dropdown-item text-center small text-gray-500" href="{% url 'alerts:index' %}">Show All Alerts</a>
+  <!-- Nav Item - Alerts -->
+  <li class="nav-item dropdown no-arrow mx-1">
+    <a
+      class="nav-link dropdown-toggle"
+      href="#"
+      id="alertsDropdown"
+      role="button"
+      data-toggle="dropdown"
+      aria-haspopup="true"
+      aria-expanded="false"
+    >
+      <i class="fas fa-bell fa-fw"></i>
+      <!-- Counter - Alerts -->
+      <span class="badge badge-danger badge-counter">
+        {% if unread_alerts_count > 0 %} {{ unread_alerts_count }}+ {% else %} 0
+        {% endif %}
+      </span>
+    </a>
+    <!-- Dropdown - Alerts -->
+    <div
+      class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+      aria-labelledby="alertsDropdown"
+    >
+      <h6 class="dropdown-header">Alerts Center</h6>
+      {% for alert in alerts %}
+      <a
+        class="dropdown-item d-flex align-items-center"
+        href="{% url 'alerts:alert_detail' alert.id %}"
+      >
+        <div class="mr-3">
+          <div class="icon-circle bg-primary">
+            <i class="fas fa-file-alt text-white"></i>
+          </div>
         </div>
-    </li>
-
-    <!-- Nav Item - Messages -->
-    <li class="nav-item dropdown no-arrow mx-1">
-        <a class="nav-link dropdown-toggle" href="#" id="messagesDropdown" role="button"
-            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <i class="fas fa-envelope fa-fw"></i>
-            <!-- Counter - Messages -->
-            <span class="badge badge-danger badge-counter">
-                {% if unread_messages_count > 0 %}
-                    {{ unread_messages_count }}
-                {% else %}
-                    0
-                {% endif %}
-            </span>
-        </a>
-        <!-- Dropdown - Notification -->
-        <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-            aria-labelledby="notificationsDropdown">
-            <h6 class="dropdown-header">Notification Center</h6>
-            {% for notification in notifications %}
-                <a class="dropdown-item d-flex align-items-center" href="{% url 'notifications:notification_detail' notification.id %}">
-                    <div class="dropdown-list-image mr-3">
-                        <img class="rounded-circle" src="{{ notification.sender.profile_picture.url }}" alt="...">
-                        <div class="status-indicator {% if notification.read %}bg-success{% else %}bg-warning{% endif %}"></div>
-                    </div>
-                    <div class="font-weight-bold">
-                        <div class="text-truncate">{{ notification.subject }}</div>
-                        <div class="small text-gray-500">{{ notification.sender.username }} · {{ notification.timestamp }}</div>
-                    </div>
-                </a>
-            {% endfor %}
-            <a class="dropdown-item text-center small text-gray-500" href="{% url 'notifications:index' %}">Read More Notifications</a>
+        <div>
+          <div class="small text-gray-500">{{ alert.created_at }}</div>
+          <span class="font-weight-bold">{{ alert.message }}</span>
         </div>
-    </li>
+      </a>
+      {% endfor %}
+      <a
+        class="dropdown-item text-center small text-gray-500"
+        href="{% url 'alerts:index' %}"
+        >Show All Alerts</a
+      >
+    </div>
+  </li>
 
-    <!-- Other navbar content -->
+  <!-- Nav Item - Messages -->
+  <li class="nav-item dropdown no-arrow mx-1">
+    <a
+      class="nav-link dropdown-toggle"
+      href="#"
+      id="messagesDropdown"
+      role="button"
+      data-toggle="dropdown"
+      aria-haspopup="true"
+      aria-expanded="false"
+    >
+      <i class="fas fa-envelope fa-fw"></i>
+      <!-- Counter - Messages -->
+      <span class="badge badge-danger badge-counter">
+        {% if unread_messages_count > 0 %} {{ unread_messages_count }} {% else
+        %} 0 {% endif %}
+      </span>
+    </a>
+    <!-- Dropdown - Notification -->
+    <div
+      class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+      aria-labelledby="notificationsDropdown"
+    >
+      <h6 class="dropdown-header">Notification Center</h6>
+      {% for notification in notifications %}
+      <a
+        class="dropdown-item d-flex align-items-center"
+        href="{% url 'notifications:notification_detail' notification.id %}"
+      >
+        <div class="dropdown-list-image mr-3">
+          <img
+            class="rounded-circle"
+            src="{{ notification.sender.profile_picture.url }}"
+            alt="..."
+          />
+          <div
+            class="status-indicator {% if notification.read %}bg-success{% else %}bg-warning{% endif %}"
+          ></div>
+        </div>
+        <div class="font-weight-bold">
+          <div class="text-truncate">{{ notification.subject }}</div>
+          <div class="small text-gray-500">
+            {{ notification.sender.username }} · {{ notification.timestamp }}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+      <a
+        class="dropdown-item text-center small text-gray-500"
+        href="{% url 'notifications:index' %}"
+        >Read More Notifications</a
+      >
+    </div>
+  </li>
+
+  <!-- Other navbar content -->
 </nav>

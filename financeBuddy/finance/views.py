@@ -1,8 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from . models import Income, Expense, MonthlyLimit, ExpenseCategory
+from django.contrib import messages
+from .models import Income, Expense, MonthlyLimit, ExpenseCategory
+from datetime import datetime
 
-# Create your views here.
 # Incomes
 @login_required
 def income_list(request):
@@ -12,23 +13,16 @@ def income_list(request):
 @login_required
 def add_income(request):
     if request.method == 'POST':
-        source = request.POST.get('source').strip()
+        source = request.POST.get('source', '').strip()
         amount = request.POST.get('amount')
         description = request.POST.get('description', '').strip()
 
-        # Ensure required fields are provided
         if not source or not amount:
-            return render(request, 'finance/add_income.html', {
-                'error': 'Source and amount are required.',
-            })
+            messages.error(request, 'Source and amount are required.')
+            return redirect('finance:add_income')
 
-        # Create the income
-        Income.objects.create(
-            user=request.user,
-            source=source,
-            amount=amount,
-            description=description
-        )
+        Income.objects.create(user=request.user, source=source, amount=amount, description=description)
+        messages.success(request, 'Income added successfully.')
 
         return redirect('finance:income_list')
 
@@ -39,22 +33,19 @@ def edit_income(request, pk):
     income = get_object_or_404(Income, pk=pk, user=request.user)
 
     if request.method == 'POST':
-        source = request.POST.get('source').strip()
+        source = request.POST.get('source', '').strip()
         amount = request.POST.get('amount')
         description = request.POST.get('description', '').strip()
 
-        # Ensure required fields are provided
         if not source or not amount:
-            return render(request, 'finance/edit_income.html', {
-                'income': income,
-                'error': 'Source and amount are required.',
-            })
+            messages.error(request, 'Source and amount are required.')
+            return redirect('finance:edit_income', pk=pk)
 
-        # Update the income
         income.source = source
         income.amount = amount
         income.description = description
         income.save()
+        messages.success(request, 'Income updated successfully.')
 
         return redirect('finance:income_list')
 
@@ -65,9 +56,9 @@ def delete_income(request, pk):
     income = get_object_or_404(Income, pk=pk, user=request.user)
     if request.method == 'POST':
         income.delete()
+        messages.success(request, 'Income deleted successfully.')
         return redirect('finance:income_list')
     return render(request, 'finance/delete_income.html', {'income': income})
-
 
 
 # Expenses
@@ -80,20 +71,17 @@ def expense_list(request):
 def add_expense(request):
     categories = ExpenseCategory.objects.all()
     if request.method == 'POST':
-        amount = request.POST['amount']
-        category_name = request.POST['category'].strip()
-        description = request.POST['description']
+        amount = request.POST.get('amount')
+        category_name = request.POST.get('category', '').strip()
+        description = request.POST.get('description')
 
-        # Check if the category exists, otherwise create it
-        category, created = ExpenseCategory.objects.get_or_create(category_name=category_name)
+        if not amount or not category_name or not description:
+            messages.error(request, 'All fields are required.')
+            return redirect('finance:add_expense')
 
-        # Create the Expense object
-        Expense.objects.create(
-            user=request.user,
-            amount=amount,
-            category=category,
-            description=description
-        )
+        category, _ = ExpenseCategory.objects.get_or_create(category_name=category_name)
+        Expense.objects.create(user=request.user, amount=amount, category=category, description=description)
+        messages.success(request, 'Expense added successfully.')
 
         return redirect('finance:expense_list')
 
@@ -106,41 +94,30 @@ def edit_expense(request, pk):
 
     if request.method == 'POST':
         amount = request.POST.get('amount')
-        category_name = request.POST.get('category').strip()
+        category_name = request.POST.get('category', '').strip()
         description = request.POST.get('description')
 
-        # Ensure required fields are provided
         if not amount or not category_name or not description:
-            return render(request, 'finance/edit_expense.html', {
-                'expense': expense,
-                'categories': categories,
-                'error': 'All fields are required.',
-            })
+            messages.error(request, 'All fields are required.')
+            return redirect('finance:edit_expense', pk=pk)
 
-        # Get or create the category
         category, _ = ExpenseCategory.objects.get_or_create(category_name=category_name)
-
-        # Update the expense
         expense.amount = amount
         expense.category = category
         expense.description = description
         expense.save()
+        messages.success(request, 'Expense updated successfully.')
 
         return redirect('finance:expense_list')
 
     return render(request, 'finance/edit_expense.html', {'expense': expense, 'categories': categories})
-
-
-@login_required
-def expense_detail(request, pk):
-    expense = get_object_or_404(Expense, pk=pk, user=request.user)
-    return render(request, 'finance/expense_detail.html', {'expense': expense})
 
 @login_required
 def delete_expense(request, pk):
     expense = get_object_or_404(Expense, pk=pk, user=request.user)
     if request.method == 'POST':
         expense.delete()
+        messages.success(request, 'Expense deleted successfully.')
         return redirect('finance:expense_list')
     return render(request, 'finance/delete_expense.html', {'expense': expense})
 
@@ -148,80 +125,113 @@ def delete_expense(request, pk):
 # Monthly limits
 @login_required
 def monthly_limit_list(request):
-    monthly_limits = MonthlyLimit.objects.filter(user=request.user).order_by('-year', '-month')
-    return render(request, 'finance/monthly_limit_list.html', {'monthly_limits': monthly_limits})
-
+    """Display all monthly limits for the logged-in user."""
+    limits = MonthlyLimit.objects.filter(user=request.user).order_by('-month_year')
+    return render(request, 'finance/monthly_limit_list.html', {'limits': limits})
 
 @login_required
 def add_monthly_limit(request):
+    """Handle adding a new monthly limit."""
     if request.method == 'POST':
-        month = request.POST.get('month')
-        year = request.POST.get('year')
-        limit_amount = request.POST.get('limit_amount')
+        month_year = request.POST.get('month_year')  # Example: "2025-02"
+        monthly_limit = request.POST.get('monthly_limit')
 
-        # Create the MonthlyLimit
-        MonthlyLimit.objects.create(
-            user=request.user,
-            month=month,
-            year=year,
-            limit_amount=limit_amount
-        )
+        if not month_year or not monthly_limit:
+            messages.error(request, "All fields are required.")
+            return redirect('finance:add_monthly_limit')
 
+        try:
+            # Convert "YYYY-MM" to "YYYY-MM-01" (first day of the month)
+            month_year = datetime.strptime(month_year + "-01", "%Y-%m-%d").date()
+            monthly_limit = float(monthly_limit)
+
+            if monthly_limit <= 0:
+                messages.error(request, "Monthly limit must be greater than zero.")
+                return redirect('finance:add_monthly_limit')
+
+        except ValueError:
+            messages.error(request, "Invalid input format.")
+            return redirect('finance:add_monthly_limit')
+
+        # Prevent duplicate entries for the same user & month
+        if MonthlyLimit.objects.filter(user=request.user, month_year=month_year).exists():
+            messages.error(request, "You have already set a limit for this month.")
+            return redirect('finance:add_monthly_limit')
+
+        MonthlyLimit.objects.create(user=request.user, month_year=month_year, monthly_limit=monthly_limit)
+        messages.success(request, "Monthly limit added successfully!")
         return redirect('finance:monthly_limit_list')
 
-    return render(request, 'finance/add_monthly_limit.html')
+    return render(request, 'finance/monthly_limit_form.html', {'title': 'Add Monthly Limit'})
+
 
 @login_required
 def edit_monthly_limit(request, pk):
-    monthly_limit = get_object_or_404(MonthlyLimit, pk=pk, user=request.user)
+    """Handle editing an existing monthly limit."""
+    limit = get_object_or_404(MonthlyLimit, pk=pk, user=request.user)
 
     if request.method == 'POST':
-        monthly_limit.month = request.POST.get('month')
-        monthly_limit.year = request.POST.get('year')
-        monthly_limit.limit_amount = request.POST.get('limit_amount')
-        monthly_limit.save()
+        month_year = request.POST.get('month_year')
+        monthly_limit = request.POST.get('monthly_limit')
 
+        if not month_year or not monthly_limit:
+            messages.error(request, "All fields are required.")
+            return redirect('finance:edit_monthly_limit', pk=pk)
+
+        try:
+            # Convert "YYYY-MM" to "YYYY-MM-01"
+            month_year = datetime.strptime(month_year + "-01", "%Y-%m-%d").date()
+            monthly_limit = float(monthly_limit)
+
+            if monthly_limit <= 0:
+                messages.error(request, "Monthly limit must be greater than zero.")
+                return redirect('finance:edit_monthly_limit', pk=pk)
+
+        except ValueError:
+            messages.error(request, "Invalid input format.")
+            return redirect('finance:edit_monthly_limit', pk=pk)
+
+        limit.month_year = month_year
+        limit.monthly_limit = monthly_limit
+        limit.save()
+        messages.success(request, "Monthly limit updated successfully!")
         return redirect('finance:monthly_limit_list')
 
-    return render(request, 'finance/edit_monthly_limit.html', {'monthly_limit': monthly_limit})
+    return render(request, 'finance/monthly_limit_form.html', {'title': 'Edit Monthly Limit', 'limit': limit})
 
-    
 @login_required
 def delete_monthly_limit(request, pk):
-    monthly_limit = get_object_or_404(MonthlyLimit, pk=pk, user=request.user)
-    if request.method == 'POST':
-        monthly_limit.delete()
-        return redirect('finance:monthly_limit_list')
-    return render(request, 'finance/delete_monthly_limit.html', {'monthly_limit': monthly_limit})
+    """Delete a monthly limit."""
+    limit = get_object_or_404(MonthlyLimit, pk=pk, user=request.user)
+    limit.delete()
+    messages.success(request, "Monthly limit deleted successfully!")
+    return redirect('finance:monthly_limit_list')
 
 
-
-# Category
+# Categories
 @login_required
 def add_category(request):
     if request.method == 'POST':
-        name = request.POST.get('name').strip()
-        description = request.POST.get('description', '').strip()
+        name = request.POST.get('category_name', '').strip()
 
-        # Ensure required fields are provided
         if not name:
-            return render(request, 'finance/add_category.html', {
-                'error': 'Category name is required.',
-            })
+            messages.error(request, 'Category name is required.')
+            return redirect('finance:add_category')
 
-        # Create the category
-        # Ensure category doesn't already exist for the user
-        if not ExpenseCategory.objects.filter(user=request.user, category_name=name).exists():
-            ExpenseCategory.objects.create(user=request.user, category_name=name)
+        if ExpenseCategory.objects.filter(category_name=name).exists():
+            messages.error(request, 'Category already exists.')
+        else:
+            ExpenseCategory.objects.create(category_name=name)
+            messages.success(request, 'Category added successfully.')
+
         return redirect('finance:category_list')
 
     return render(request, 'finance/add_category.html')
 
 @login_required
 def category_list(request):
-    categories = ExpenseCategory.objects.filter(user=request.user).order_by('category_name')
+    categories = ExpenseCategory.objects.all().order_by('category_name')
     return render(request, 'finance/category_list.html', {'categories': categories})
-
 
 @login_required
 def edit_category(request, pk):
@@ -229,20 +239,17 @@ def edit_category(request, pk):
 
     if request.method == 'POST':
         name = request.POST.get('name').strip()
-        description = request.POST.get('description', '').strip()
 
-        # Ensure required fields are provided
         if not name:
-            return render(request, 'finance/edit_category.html', {
-                'category': category,
-                'error': 'Category name is required.',
-            })
-            
-        if not ExpenseCategory.objects.filter(user=request.user, category_name=name).exclude(pk=pk).exists():
-            # Update the category
+            messages.error(request, 'Category name is required.')
+            return redirect('finance:edit_category', pk=pk)
+
+        if not ExpenseCategory.objects.filter(category_name=name).exclude(pk=pk).exists():
             category.category_name = name
-            category.description = description
             category.save()
+            messages.success(request, 'Category updated successfully.')
+        else:
+            messages.error(request, 'Category name already exists.')
 
         return redirect('finance:category_list')
 
@@ -250,9 +257,13 @@ def edit_category(request, pk):
 
 @login_required
 def delete_category(request, pk):
-    category = get_object_or_404(ExpenseCategory, pk=pk, user=request.user)
-    if request.method == 'POST':
-        category.delete()
-        return redirect('finance:category_list')
-    return render(request, 'finance/delete_category.html', {'category': category})
+    category = get_object_or_404(ExpenseCategory, pk=pk)
 
+    if request.method == "POST":
+        category.delete()
+        messages.success(request, "Category deleted successfully.")
+        return redirect("finance:category_list")
+
+    # Prevent GET requests from reaching this view
+    messages.error(request, "Invalid request method.")
+    return redirect("finance:category_list")
