@@ -23,6 +23,12 @@ class Income(models.Model):
     def __str__(self):
         return f"Income of {self.amount} from {self.source} on {self.date}"
     
+class IncomeCategory(models.Model):
+    category_name = models.CharField(max_length=100, unique=True)
+    
+    def __str__(self) -> str:
+        return self.category_name
+    
 class ExpenseCategory(models.Model):
     category_name = models.CharField(max_length=50, unique=True)
     
