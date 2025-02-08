@@ -213,5 +213,57 @@
       <button type="submit" class="btn btn-submit">Send Message</button>
     </form>
   </div>
+  <div id="toast-container"></div>
 </section>
+
+<script>
+  document.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault(); // Prevent the default form submission
+
+    const form = e.target;
+    const nameInput = form.querySelector('input[placeholder="Your Name"]');
+    const emailInput = form.querySelector('input[placeholder="Your Email"]');
+    const messageInput = form.querySelector('textarea[placeholder="Your Message"]');
+
+    const name = nameInput.value;
+    const email = emailInput.value;
+    const message = messageInput.value;
+    function showToast(message, type = "success") {
+      const toastContainer = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+
+      toastContainer.appendChild(toast);
+
+      // Remove the toast after the animation ends
+      toast.addEventListener("animationend", () => {
+        toast.remove();
+      });
+    }
+
+    try {
+      const response = await fetch('/submit-message/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, message }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        showToast("Message sent successfully!", "success");
+        // Clear the form fields
+        form.reset();
+      } else {
+        showToast("Failed to send the message: " + result.message, "error");
+      }
+    } catch (error) {
+      showToast("An error occurred. Please try again.", "error");
+      console.error('Error:', error);
+    }
+  });
+</script>
+
+
 {% endblock %}
