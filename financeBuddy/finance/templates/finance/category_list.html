@@ -4,8 +4,15 @@
 
 {% block content %}
 <div class="container-fluid">
-    <h1 class="mb-4">Expense Categories</h1>
-    <a href="{% url 'finance:add_category' %}" class="btn btn-primary mb-3">Add Category</a>
+
+    {# Set breadcrumbs before including template #}
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Expense Categories</h1>
+        <a href="{% url 'finance:add_category' %}" class="btn btn-primary mb-3">+ Add Category</a>
+    </div>
+    
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
