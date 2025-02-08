@@ -1,0 +1,17 @@
+{# dashboard/partials/breadcrumb.html #}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-light p-3 rounded">
+        <li class="breadcrumb-item">
+            <a href="{% url 'dashboard:overview' %}">Dashboard</a>
+        </li>
+        {% for breadcrumb in breadcrumbs %}
+            <li class="breadcrumb-item {% if forloop.last %}active{% endif %}" {% if forloop.last %}aria-current="page"{% endif %}>
+                {% if not forloop.last %}
+                    <a href="{{ breadcrumb.url }}">{{ breadcrumb.name }}</a>
+                {% else %}
+                    {{ breadcrumb.name }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

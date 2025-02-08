@@ -4,36 +4,59 @@
 
 {% block content %}
 <div class="container-fluid">
-    <h1 class="mb-4">Expense Records</h1>
-    <a href="{% url 'finance:add_expense' %}" class="btn btn-primary mb-3">Add Expense</a>
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Amount</th>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Date</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for expense in expenses %}
-            <tr>
-                <td>{{ expense.amount }}</td>
-                <td>{{ expense.category }}</td>
-                <td>{{ expense.description }}</td>
-                <td>{{ expense.created_at }}</td>
-                <td>
-                    <a href="{% url 'finance:edit_expense' expense.id %}" class="btn btn-sm btn-warning">Edit</a>
-                    <a href="{% url 'finance:delete_expense' expense.id %}" class="btn btn-sm btn-danger">Delete</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5">No expense records found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    
+    {# Set breadcrumbs before including template #}
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Expense Records</h1>
+        <a href="{% url 'finance:add_expense' %}" class="btn btn-primary">+ Add Expense</a>
+    </div>
+
+    <!-- Download Buttons -->
+    <div class="mb-3 d-flex gap-2">
+        <label class="fw-bold">Download Expenses:</label>
+        <a href="{% url 'reports:download_report' 'excel' 'expense' %}" class="btn btn-outline-success mx-1 btn-sm">Excel</a>
+        <a href="{% url 'reports:download_report' 'csv' 'expense' %}" class="btn btn-outline-warning mx-1 btn-sm">CSV</a>
+        <a href="{% url 'reports:download_report' 'pdf' 'expense' %}" class="btn btn-outline-danger mx-1 btn-sm">PDF</a>
+    </div>
+
+    <!-- Styled Table -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ expense.amount }}</td>
+                        <td>{{ expense.category }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td>{{ expense.date }}</td>
+                        <td>
+                            <a href="{% url 'finance:edit_expense' expense.id %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'finance:delete_expense' expense.id %}" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No expense records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 {% endblock %}

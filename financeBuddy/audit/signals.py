@@ -2,7 +2,7 @@ from django.contrib.auth.signals import user_logged_in, user_logged_out
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from .models import AuditLog
-from users.models import Profile
+from users.models import UserProfile
 
 @receiver(user_logged_in)
 def log_login(sender, request, user, **kwargs):
@@ -12,6 +12,6 @@ def log_login(sender, request, user, **kwargs):
 def log_logout(sender, request, user, **kwargs):
     AuditLog.objects.create(user=user, action_type="Logout", action_details="User logged out.")
 
-@receiver(post_save, sender=Profile)
+@receiver(post_save, sender=UserProfile)
 def log_profile_update(sender, instance, **kwargs):
     AuditLog.objects.create(user=instance.user, action_type="Profile Update", action_details="User updated their profile.")

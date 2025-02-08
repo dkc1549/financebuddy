@@ -3,15 +3,27 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Income, Expense, MonthlyLimit, ExpenseCategory
 from datetime import datetime
+from django.urls import reverse
 
 # Incomes
 @login_required
 def income_list(request):
     incomes = Income.objects.filter(user=request.user)
-    return render(request, 'finance/income_list.html', {'incomes': incomes})
+    
+    breadcrumbs = [{'name': 'Incomes', 'url': reverse('finance:income_list')}]
+    
+    return render(request, 'finance/income_list.html', {
+        'incomes': incomes,
+        'breadcrumbs': breadcrumbs
+    })
 
 @login_required
 def add_income(request):
+    breadcrumbs = [
+        {'name': 'Incomes', 'url': reverse('finance:income_list')},
+        {'name': 'Add Income', 'url': request.path}
+    ]
+    
     if request.method == 'POST':
         source = request.POST.get('source', '').strip()
         amount = request.POST.get('amount')
@@ -26,11 +38,16 @@ def add_income(request):
 
         return redirect('finance:income_list')
 
-    return render(request, 'finance/add_income.html')
+    return render(request, 'finance/add_income.html', {'breadcrumbs': breadcrumbs})
 
 @login_required
 def edit_income(request, pk):
     income = get_object_or_404(Income, pk=pk, user=request.user)
+    
+    breadcrumbs = [
+        {'name': 'Incomes', 'url': reverse('finance:income_list')},
+        {'name': 'Edit Income', 'url': request.path}
+    ]
 
     if request.method == 'POST':
         source = request.POST.get('source', '').strip()
@@ -49,7 +66,8 @@ def edit_income(request, pk):
 
         return redirect('finance:income_list')
 
-    return render(request, 'finance/edit_income.html', {'income': income})
+    return render(request, 'finance/edit_income.html', {'income': income, 'breadcrumbs': breadcrumbs})
+
 
 @login_required
 def delete_income(request, pk):
@@ -65,7 +83,13 @@ def delete_income(request, pk):
 @login_required
 def expense_list(request):
     expenses = Expense.objects.filter(user=request.user)
-    return render(request, 'finance/expense_list.html', {'expenses': expenses})
+    
+    breadcrumbs = [{'name': 'Expenses', 'url': reverse('finance:expense_list')}]
+    
+    return render(request, 'finance/expense_list.html', {
+        'expenses': expenses,
+        'breadcrumbs': breadcrumbs
+    })
 
 @login_required
 def add_expense(request):
@@ -85,7 +109,13 @@ def add_expense(request):
 
         return redirect('finance:expense_list')
 
-    return render(request, 'finance/add_expense.html', {'categories': categories})
+    breadcrumbs = [
+        {'name': 'Expenses', 'url': reverse('finance:expense_list')},
+        {'name': 'Add Expense', 'url': request.path}
+    ]
+    
+    return render(request, 'finance/add_expense.html', {'categories': categories, 'breadcrumbs': breadcrumbs})
+
 
 @login_required
 def edit_expense(request, pk):
@@ -110,7 +140,13 @@ def edit_expense(request, pk):
 
         return redirect('finance:expense_list')
 
-    return render(request, 'finance/edit_expense.html', {'expense': expense, 'categories': categories})
+    breadcrumbs = [
+        {'name': 'Expenses', 'url': reverse('finance:expense_list')},
+        {'name': 'Edit Expense', 'url': request.path}
+    ]
+    
+    return render(request, 'finance/edit_expense.html', {'expense': expense, 'categories': categories, 'breadcrumbs': breadcrumbs})
+
 
 @login_required
 def delete_expense(request, pk):
@@ -127,7 +163,11 @@ def delete_expense(request, pk):
 def monthly_limit_list(request):
     """Display all monthly limits for the logged-in user."""
     limits = MonthlyLimit.objects.filter(user=request.user).order_by('-month_year')
-    return render(request, 'finance/monthly_limit_list.html', {'limits': limits})
+    
+    breadcrumbs = [{'name': 'Monthly Limits', 'url': reverse('finance:monthly_limit_list')}]
+    
+    return render(request, 'finance/monthly_limit_list.html', {'limits': limits, 'breadcrumbs': breadcrumbs})
+
 
 @login_required
 def add_monthly_limit(request):
@@ -162,7 +202,13 @@ def add_monthly_limit(request):
         messages.success(request, "Monthly limit added successfully!")
         return redirect('finance:monthly_limit_list')
 
-    return render(request, 'finance/monthly_limit_form.html', {'title': 'Add Monthly Limit'})
+    breadcrumbs = [
+        {'name': 'Monthly Limits', 'url': reverse('finance:monthly_limit_list')},
+        {'name': 'Add Monthly Limit', 'url': request.path}
+    ]
+    
+    return render(request, 'finance/monthly_limit_form.html', {'title': 'Add Monthly Limit', 'breadcrumbs': breadcrumbs})
+
 
 
 @login_required
@@ -197,7 +243,13 @@ def edit_monthly_limit(request, pk):
         messages.success(request, "Monthly limit updated successfully!")
         return redirect('finance:monthly_limit_list')
 
-    return render(request, 'finance/monthly_limit_form.html', {'title': 'Edit Monthly Limit', 'limit': limit})
+    breadcrumbs = [
+        {'name': 'Monthly Limits', 'url': reverse('finance:monthly_limit_list')},
+        {'name': 'Edit Monthly Limit', 'url': request.path}
+    ]
+    
+    return render(request, 'finance/monthly_limit_form.html', {'title': 'Edit Monthly Limit', 'limit': limit, 'breadcrumbs': breadcrumbs})
+
 
 @login_required
 def delete_monthly_limit(request, pk):
@@ -226,12 +278,21 @@ def add_category(request):
 
         return redirect('finance:category_list')
 
-    return render(request, 'finance/add_category.html')
+    breadcrumbs = [
+        {'name': 'Categories', 'url': reverse('finance:category_list')},
+        {'name': 'Add Category', 'url': request.path}
+    ]
+    
+    return render(request, 'finance/add_category.html', {'breadcrumbs': breadcrumbs})
 
 @login_required
 def category_list(request):
     categories = ExpenseCategory.objects.all().order_by('category_name')
-    return render(request, 'finance/category_list.html', {'categories': categories})
+    
+    breadcrumbs = [{'name': 'Categories', 'url': reverse('finance:category_list')}]
+    
+    return render(request, 'finance/category_list.html', {'categories': categories, 'breadcrumbs': breadcrumbs})
+
 
 @login_required
 def edit_category(request, pk):
@@ -253,7 +314,12 @@ def edit_category(request, pk):
 
         return redirect('finance:category_list')
 
-    return render(request, 'finance/edit_category.html', {'category': category})
+    breadcrumbs = [
+        {'name': 'Categories', 'url': reverse('finance:category_list')},
+        {'name': 'Edit Category', 'url': request.path}
+    ]
+    
+    return render(request, 'finance/edit_category.html', {'category': category, 'breadcrumbs': breadcrumbs})
 
 @login_required
 def delete_category(request, pk):
