@@ -79,6 +79,15 @@
         </a>
     </li>
 
+    <!-- Nav Item - Monthly Limits -->
+    <li class="nav-item {% if request.path == '/finance/monthly-limits/' %}active{% endif %}">
+        <a class="nav-link" href="{% url 'finance:monthly_limit_list' %}">
+            <i class="fas fa-fw fa-chart-line"></i>
+            <span>Monthly Limits</span>
+        </a>
+    </li>
+
+
     <!-- Divider -->
     <hr class="sidebar-divider">
 

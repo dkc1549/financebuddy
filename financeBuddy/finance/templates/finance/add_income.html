@@ -4,7 +4,13 @@
 
 {% block content %}
 <div class="container-fluid">
-    <h1 class="mb-4">Add Income</h1>
+    {# Set breadcrumbs before including template #}
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Add Income</h1>
+    </div>
+
     {% if error %}
     <div class="alert alert-danger">{{ error }}</div>
     {% endif %}

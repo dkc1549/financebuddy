@@ -1,37 +1,79 @@
 {% extends 'dashboard/base.html' %}
 
-{% block title %}Monthly Limit List{% endblock %}
+{% block title %}Monthly Limits{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <h1 class="mb-4">Monthly Limits</h1>
-    <a href="{% url 'finance:add_monthly_limit' %}" class="btn btn-primary mb-3">Add Monthly Limit</a>
+<div class="container">
+
+    {# Set breadcrumbs before including template #}
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Monthly Limits</h1>
+        <a href="{% url 'finance:add_monthly_limit' %}" class="btn btn-primary">+ Add Monthly Limit</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
     <table class="table table-bordered">
         <thead>
             <tr>
                 <th>Month</th>
-                <th>Year</th>
-                <th>Limit Amount</th>
+                <th>Limit</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            {% for limit in monthly_limits %}
+            {% for limit in limits %}
             <tr>
-                <td>{{ limit.month }}</td>
-                <td>{{ limit.year }}</td>
-                <td>{{ limit.limit_amount }}</td>
+                <td>{{ limit.month_year|date:"F Y" }}</td>
+                <td>{{ limit.monthly_limit }}</td>
                 <td>
-                    <a href="{% url 'finance:edit_monthly_limit' limit.id %}" class="btn btn-sm btn-warning">Edit</a>
-                    <a href="{% url 'finance:delete_monthly_limit' limit.id %}" class="btn btn-sm btn-danger">Delete</a>
+                    <a href="{% url 'finance:edit_monthly_limit' limit.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                    <button class="btn btn-sm btn-danger" onclick="confirmDelete({{ limit.pk }})">Delete</button>
                 </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4">No monthly limits found.</td>
+                <td colspan="3">No monthly limits found.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Deletion</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete this monthly limit?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <a id="confirmDeleteBtn" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(id) {
+        let url = "{% url 'finance:delete_monthly_limit' 0 %}".replace('0', id);
+        document.getElementById("confirmDeleteBtn").setAttribute("href", url);
+        $('#deleteModal').modal('show');
+    }
+</script>
 {% endblock %}

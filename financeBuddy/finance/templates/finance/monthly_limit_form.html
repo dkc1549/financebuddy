@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    {# Set breadcrumbs before including template #}
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Income Records</h1>
+        <a href="{% url 'finance:add_income' %}" class="btn btn-primary">+ Add Income</a>
+    </div>
+    
+    <h1 class="mb-4">{{ title }}</h1>
+
+    <div id="alertBox" class="alert alert-danger d-none"></div>
+
+    <form id="monthlyLimitForm" method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="month_year">Month</label>
+            <input type="month" id="month_year" name="month_year" class="form-control" value="{{ limit.month_year|date:'Y-m' }}">
+        </div>
+        <div class="form-group">
+            <label for="monthly_limit">Limit Amount</label>
+            <input type="number" id="monthly_limit" name="monthly_limit" class="form-control" min="0" step="0.01" value="{{ limit.monthly_limit }}">
+        </div>
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{% url 'finance:monthly_limit_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+<script>
+    document.getElementById('monthlyLimitForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        let monthYear = document.getElementById('month_year').value;
+        let limit = document.getElementById('monthly_limit').value;
+        let alertBox = document.getElementById('alertBox');
+
+        if (!monthYear) {
+            showAlert('Please select a valid month.');
+            return;
+        }
+
+        if (!limit || parseFloat(limit) <= 0) {
+            showAlert('Monthly limit must be greater than zero.');
+            return;
+        }
+
+        this.submit();
+    });
+
+    function showAlert(message) {
+        let alertBox = document.getElementById('alertBox');
+        alertBox.innerHTML = message;
+        alertBox.classList.remove('d-none');
+        setTimeout(() => alertBox.classList.add('d-none'), 3000);
+    }
+</script>
+{% endblock %}
