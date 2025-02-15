@@ -1,69 +1,222 @@
-<!-- users/templates/users/login.html -->
 {% extends 'base.html' %}
+{% load static %}
 
 {% block extra_css %}
 <style>
-    .form-container {
-        max-width: 400px;
-        margin: 50px auto;
-        padding: 20px;
-        background: #ffffff1a;
-        border-radius: 8px;
-        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
-    }
-    .form-container h2 {
-        text-align: center;
-        color: #0D6EFD;
-    }
+  /* Ensure body/html take full height */
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: Arial, sans-serif;
+  }
+
+  /* Full background with an overlay to reduce opacity */
+  .full-background {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* Full viewport height */
+    display: flex;
+  }
+
+  /* Background image with reduced opacity using an overlay */
+  .background-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url("{% static 'images/finance.jpg' %}") no-repeat center center;
+    background-size: cover;
+    filter: brightness(50%); /* Reduce brightness (opacity effect) */
+    z-index: -1;
+  }
+
+  /* Left section: Center the login card vertically and horizontally */
+  .left-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Login card: increased height and improved styling */
+  .login-card {
+    background-color: #fff;
+    padding: 2.5rem;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    height: 450px; /* Increased height */
+  }
+
+  /* Heading color */
+  .login-card h2 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #ffba08;
+  }
+
+  /* Right section: Improved visibility with darker overlay */
+  .right-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    color: #fff;
+    position: relative;
+  }
+
+  /* Darker overlay on the quote section */
+  .right-section::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.6); /* Dark overlay for readability */
+    z-index: 0;
+  }
+
+  /* Ensure the quote text is visible */
+  .quote-container {
+    z-index: 1;
+    max-width: 500px;
+    text-align: center;
+  }
+
+  .quote-container h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    color: #ffba08;
+  }
+
+  .quote-container p {
+    font-size: 1.3rem;
+  }
+
+  /* Validation styles */
+  .is-invalid {
+    border: 1px solid red;
+  }
+
+  .error-message {
+    color: red;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+
+  /* Customize the login button */
+  .btn-primary {
+    background-color: #ffba08 !important;
+    border-color: #ffba08 !important;
+    color: #000 !important;
+    font-weight: 600;
+  }
 </style>
-{% endblock %}
+{% endblock extra_css %}
+
 {% block content %}
-<div class="form-container">
-    <h2>Login</h2>
-    <form id="loginForm" method="POST">
+<div class="full-background">
+  <!-- Background overlay -->
+  <div class="background-overlay"></div>
+
+  <!-- Left: Login Card -->
+  <div class="left-section">
+    <div class="login-card">
+      <h2>Login</h2>
+      <form id="loginForm" method="POST" novalidate>
         {% csrf_token %}
+
+        <!-- Email Field -->
         <div class="mb-3">
-            <label for="email" class="form-label">Email address</label>
-            <input type="email" class="form-control" id="email" name="email" required>
-            <div class="invalid-feedback">Please enter a valid email address.</div>
+          <label for="email" class="form-label">Email address</label>
+          <input 
+            type="email" 
+            class="form-control" 
+            id="email" 
+            name="email" 
+            required
+          >
+          <div id="emailError" class="error-message"></div>
         </div>
+
+        <!-- Password Field -->
         <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input type="password" class="form-control" id="password" name="password" required>
-            <div class="invalid-feedback">Password is required.</div>
+          <label for="password" class="form-label">Password</label>
+          <input 
+            type="password" 
+            class="form-control" 
+            id="password" 
+            name="password" 
+            required
+          >
+          <div id="passwordError" class="error-message"></div>
         </div>
+
+        <!-- Submit Button -->
         <div class="d-grid">
-            <button type="submit" class="btn btn-primary">Login</button>
+          <button type="submit" class="btn btn-primary">Login</button>
         </div>
-    </form>
-    <p class="text-center mt-3">Don't have an account? <a href="{% url "users:signup" %}" class="text-primary">Register</a></p>
-</div> 
-{% endblock %}
+      </form>
 
-{% block extra_js%}
+      <!-- Register Link -->
+      <p class="text-center mt-3">
+        Don't have an account?
+        <a href="{% url 'users:signup' %}" style="color: #ffba08; font-weight: 600;">Register</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Right: Quote Section with Darker Overlay -->
+  <div class="right-section">
+    <div class="quote-container">
+      <h1>Finance Buddy</h1>
+      <p>Budget better, live better.</p>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
 <script>
-    document.getElementById('loginForm').addEventListener('submit', function(event) {
-        event.preventDefault();
-        const email = document.getElementById('email');
-        const password = document.getElementById('password');
+document.getElementById('loginForm').addEventListener('submit', function(event) {
+  event.preventDefault();
+  
+  let isValid = true;
 
-        if (!email.checkValidity()) {
-            email.classList.add('is-invalid');
-        } else {
-            email.classList.remove('is-invalid');
-        }
+  const email = document.getElementById('email');
+  const emailError = document.getElementById('emailError');
+  const password = document.getElementById('password');
+  const passwordError = document.getElementById('passwordError');
 
-        if (!password.checkValidity()) {
-            password.classList.add('is-invalid');
-        } else {
-            password.classList.remove('is-invalid');
-        }
+  // Reset previous errors
+  emailError.textContent = '';
+  passwordError.textContent = '';
+  email.classList.remove('is-invalid');
+  password.classList.remove('is-invalid');
 
-        if (email.checkValidity() && password.checkValidity()) {
-            alert('Login successful!');
-            document.getElementById("loginForm").submit();
-        }
-    });
+  // Validate Email
+  if (!email.value.trim()) {
+    emailError.textContent = 'Please enter your email address.';
+    email.classList.add('is-invalid');
+    isValid = false;
+  } else if (!email.checkValidity()) {
+    emailError.textContent = 'Please enter a valid email address.';
+    email.classList.add('is-invalid');
+    isValid = false;
+  }
+
+  // Validate Password
+  if (!password.value.trim()) {
+    passwordError.textContent = 'Please enter your password.';
+    password.classList.add('is-invalid');
+    isValid = false;
+  }
+
+  // If form is valid, submit
+  if (isValid) {
+    alert('Login successful!');
+    this.submit();
+  }
+});
 </script>
-
-{% endblock %}
+{% endblock extra_js %}
