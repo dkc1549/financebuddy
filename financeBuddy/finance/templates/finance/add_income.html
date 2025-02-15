@@ -4,32 +4,80 @@
 
 {% block content %}
 <div class="container-fluid">
-    {# Set breadcrumbs before including template #}
     {% include 'dashboard/partials/breadcrumb.html' %}
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="text-primary">Add Income</h1>
     </div>
 
-    {% if error %}
-    <div class="alert alert-danger">{{ error }}</div>
+    {% if messages %}
+    <div class="messages mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
     {% endif %}
-    <form method="post">
-        {% csrf_token %}
-        <div class="mb-3">
-            <label for="source" class="form-label">Source</label>
-            <input type="text" class="form-control" id="source" name="source" required>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="amount" class="form-label">Amount *</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="number" 
+                               class="form-control" 
+                               id="amount" 
+                               name="amount" 
+                               step="0.01"
+                               min="0.01"
+                               placeholder="0.00"
+                               required>
+                    </div>
+                    <div class="form-text">Enter the income amount</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category *</label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="category" 
+                           name="category" 
+                           list="categoryList"
+                           placeholder="e.g., Salary, Freelancing, Investment"
+                           required>
+                    <datalist id="categoryList">
+                        {% for category in categories %}
+                            <option value="{{ category.category_name }}">
+                        {% endfor %}
+                    </datalist>
+                    <div class="form-text">Select or enter a new income category</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" 
+                              id="description" 
+                              name="description"
+                              placeholder="Add any additional details about this income"
+                              rows="3"></textarea>
+                    <div class="form-text">Optional: Add any relevant details about this income</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Add Income
+                    </button>
+                    <a href="{% url 'finance:income_list' %}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+            </form>
         </div>
-        <div class="mb-3">
-            <label for="amount" class="form-label">Amount</label>
-            <input type="number" class="form-control" id="amount" name="amount" required>
-        </div>
-        <div class="mb-3">
-            <label for="description" class="form-label">Description</label>
-            <textarea class="form-control" id="description" name="description"></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary">Add Income</button>
-        <a href="{% url 'finance:income_list' %}" class="btn btn-secondary">Cancel</a>
-    </form>
+    </div>
 </div>
 {% endblock %}
