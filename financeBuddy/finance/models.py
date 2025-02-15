@@ -12,22 +12,23 @@ class MonthlyLimit(models.Model):
         
     def __str__(self):
         return f"{self.user.username}'s limit for {self.month_year.strftime('%B %Y')}: {self.monthly_limit}"
-        
-class Income(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
-    amount = models.DecimalField(max_digits=10, decimal_places=2)
-    source = models.CharField(max_length=100, blank=True, null=True)
-    description = models.TextField(blank=True, null=True)
-    date = models.DateField(auto_now_add=True)
-    
-    def __str__(self):
-        return f"Income of {self.amount} from {self.source} on {self.date}"
     
 class IncomeCategory(models.Model):
     category_name = models.CharField(max_length=100, unique=True)
     
     def __str__(self) -> str:
         return self.category_name
+        
+class Income(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    category = models.ForeignKey(IncomeCategory, on_delete=models.CASCADE)
+    description = models.TextField(blank=True, null=True)
+    date = models.DateField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"Income of {self.amount} from {self.category} on {self.date}"
+    
     
 class ExpenseCategory(models.Model):
     category_name = models.CharField(max_length=50, unique=True)

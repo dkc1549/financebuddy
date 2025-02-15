@@ -4,6 +4,7 @@ from django.contrib import messages
 from .models import Income, Expense, MonthlyLimit, ExpenseCategory
 from datetime import datetime
 from django.urls import reverse
+import decimal
 
 # Incomes
 @login_required
@@ -19,26 +20,61 @@ def income_list(request):
 
 @login_required
 def add_income(request):
+    categories = IncomeCategory.objects.all()
+    
+    if request.method == 'POST':
+        try:
+            amount = request.POST.get('amount')
+            category_name = request.POST.get('category', '').strip()
+            description = request.POST.get('description', '').strip()
+
+            # Validate required fields
+            if not category_name or not amount:
+                messages.error(request, 'Category and amount are required.')
+                return redirect('finance:add_income')
+
+            # Convert and validate amount
+            try:
+                amount = decimal.Decimal(amount)
+                if amount <= 0:
+                    messages.error(request, 'Amount must be greater than zero.')
+                    return redirect('finance:add_income')
+            except (ValueError, decimal.InvalidOperation):
+                messages.error(request, 'Please enter a valid amount.')
+                return redirect('finance:add_income')
+
+            # Get or create category
+            category, _ = IncomeCategory.objects.get_or_create(
+                category_name=category_name
+            )
+
+            # Create income record
+            Income.objects.create(
+                user=request.user,
+                amount=amount,
+                category=category,
+                description=description if description else None
+            )
+
+            messages.success(request, 'Income added successfully.')
+            return redirect('finance:income_list')
+
+        except Exception as e:
+            import traceback
+            print(f"Error in add_income: {str(e)}")
+            print(traceback.format_exc())
+            messages.error(request, f'Error adding income: {str(e)}')
+            return redirect('finance:add_income')
+
     breadcrumbs = [
         {'name': 'Incomes', 'url': reverse('finance:income_list')},
         {'name': 'Add Income', 'url': request.path}
     ]
     
-    if request.method == 'POST':
-        source = request.POST.get('source', '').strip()
-        amount = request.POST.get('amount')
-        description = request.POST.get('description', '').strip()
-
-        if not source or not amount:
-            messages.error(request, 'Source and amount are required.')
-            return redirect('finance:add_income')
-
-        Income.objects.create(user=request.user, source=source, amount=amount, description=description)
-        messages.success(request, 'Income added successfully.')
-
-        return redirect('finance:income_list')
-
-    return render(request, 'finance/add_income.html', {'breadcrumbs': breadcrumbs})
+    return render(request, 'finance/add_income.html', {
+        'categories': categories,
+        'breadcrumbs': breadcrumbs
+    })
 
 @login_required
 def edit_income(request, pk):
@@ -94,28 +130,61 @@ def expense_list(request):
 @login_required
 def add_expense(request):
     categories = ExpenseCategory.objects.all()
+    
     if request.method == 'POST':
-        amount = request.POST.get('amount')
-        category_name = request.POST.get('category', '').strip()
-        description = request.POST.get('description')
+        try:
+            amount = request.POST.get('amount')
+            category_name = request.POST.get('category', '').strip()
+            description = request.POST.get('description')
 
-        if not amount or not category_name or not description:
-            messages.error(request, 'All fields are required.')
+            # Validate required fields
+            if not amount or not category_name or not description:
+                messages.error(request, 'All fields are required.')
+                return redirect('finance:add_expense')
+
+            # Convert and validate amount
+            try:
+                amount = decimal.Decimal(amount)  # or float(amount)
+                if amount <= 0:
+                    messages.error(request, 'Amount must be greater than zero.')
+                    return redirect('finance:add_expense')
+            except (ValueError, decimal.InvalidOperation):
+                messages.error(request, 'Please enter a valid amount.')
+                return redirect('finance:add_expense')
+
+            # Get or create category
+            category, _ = ExpenseCategory.objects.get_or_create(
+                category_name=category_name
+            )
+
+            # Create expense using create() method
+            Expense.objects.create(
+                user=request.user,
+                amount=amount,
+                category=category,
+                description=description.strip(),
+                date=timezone.now()  # Add current date if you have a date field
+            )
+
+            messages.success(request, 'Expense added successfully.')
+            return redirect('finance:expense_list')
+
+        except Exception as e:
+            import traceback
+            print(f"Error in add_expense: {str(e)}")
+            print(traceback.format_exc())
+            messages.error(request, f'Error adding expense: {str(e)}')
             return redirect('finance:add_expense')
-
-        category, _ = ExpenseCategory.objects.get_or_create(category_name=category_name)
-        Expense.objects.create(user=request.user, amount=amount, category=category, description=description)
-        messages.success(request, 'Expense added successfully.')
-
-        return redirect('finance:expense_list')
 
     breadcrumbs = [
         {'name': 'Expenses', 'url': reverse('finance:expense_list')},
         {'name': 'Add Expense', 'url': request.path}
     ]
     
-    return render(request, 'finance/add_expense.html', {'categories': categories, 'breadcrumbs': breadcrumbs})
-
+    return render(request, 'finance/add_expense.html', {
+        'categories': categories, 
+        'breadcrumbs': breadcrumbs
+    })
 
 @login_required
 def edit_expense(request, pk):
@@ -123,30 +192,47 @@ def edit_expense(request, pk):
     categories = ExpenseCategory.objects.all()
 
     if request.method == 'POST':
-        amount = request.POST.get('amount')
-        category_name = request.POST.get('category', '').strip()
-        description = request.POST.get('description')
+        try:
+            amount = request.POST.get('amount')
+            category_name = request.POST.get('category', '').strip()
+            description = request.POST.get('description')
 
-        if not amount or not category_name or not description:
-            messages.error(request, 'All fields are required.')
+            if not amount or not category_name or not description:
+                messages.error(request, 'All fields are required.')
+                return redirect('finance:edit_expense', pk=pk)
+
+            category, _ = ExpenseCategory.objects.get_or_create(category_name=category_name)
+            
+            # Update using update() method instead of save()
+            Expense.objects.filter(pk=pk, user=request.user).update(
+                amount=amount,
+                category=category,
+                description=description
+            )
+            
+            # Refresh from database to ensure we have the latest data
+            expense.refresh_from_db()
+            
+            messages.success(request, 'Expense updated successfully.')
+            return redirect('finance:expense_list')
+            
+        except Exception as e:
+            import traceback
+            print(f"Error in edit_expense: {str(e)}")
+            print(traceback.format_exc())
+            messages.error(request, f'Error updating expense: {str(e)}')
             return redirect('finance:edit_expense', pk=pk)
-
-        category, _ = ExpenseCategory.objects.get_or_create(category_name=category_name)
-        expense.amount = amount
-        expense.category = category
-        expense.description = description
-        expense.save()
-        messages.success(request, 'Expense updated successfully.')
-
-        return redirect('finance:expense_list')
 
     breadcrumbs = [
         {'name': 'Expenses', 'url': reverse('finance:expense_list')},
         {'name': 'Edit Expense', 'url': request.path}
     ]
     
-    return render(request, 'finance/edit_expense.html', {'expense': expense, 'categories': categories, 'breadcrumbs': breadcrumbs})
-
+    return render(request, 'finance/edit_expense.html', {
+        'expense': expense, 
+        'categories': categories, 
+        'breadcrumbs': breadcrumbs
+    })
 
 @login_required
 def delete_expense(request, pk):
