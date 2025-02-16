@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 import os
 from pathlib import Path
+from django.contrib.messages import constants as messages
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -163,3 +164,10 @@ AUTHENTICATION_BACKENDS = [
     'users.authentication.EmailAuthBackend',   # Add the custom backend here
 ]
 
+MESSAGE_TAGS = {
+    messages.DEBUG: 'secondary',  # Optional, for debug messages
+    messages.INFO: 'info',        # Info messages → Bootstrap 'info'
+    messages.SUCCESS: 'success',  # Success messages → Bootstrap 'success'
+    messages.WARNING: 'warning',  # Warning messages → Bootstrap 'warning'
+    messages.ERROR: 'danger',     # Error messages → Bootstrap 'danger'
+}

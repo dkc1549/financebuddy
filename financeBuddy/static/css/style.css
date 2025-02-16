@@ -2,6 +2,9 @@ body {
     background-color: #F4F4F9;
     color: #333;
 }
+.message{
+    position: absolute;
+}
 .form-container {
     max-width: 400px;
     margin: 50px auto;

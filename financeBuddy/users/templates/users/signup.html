@@ -1,125 +1,261 @@
-<!-- users/templates/users/registration/login.html -->
-{% extends 'base.html' %} {% block extra_css %}
+{% extends 'frontend/base.html' %}
+{% load static %}
+
+{% block extra_css %}
 <style>
-  {% comment %} body {
-      background-color: #0A0E27;
-      color: white;
-  } {% endcomment %}
-  .form-container {
-      max-width: 400px;
-      margin: 50px auto;
-      padding: 20px;
-      background: #ffffff1a;
-      border-radius: 8px;
-      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.5);
+  /* Ensure page takes full height */
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: Arial, sans-serif;
   }
-  .form-container h2 {
-      text-align: center;
-      color: #0D6EFD;
+
+  /* Container for the full-page background + overlay + two-column layout */
+  .full-background {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* full viewport height */
+    display: flex;
+    /* Left: brand info | Right: registration form */
+  }
+
+  /* Actual background image with reduced brightness (opacity effect) */
+  .background-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: url("{% static 'images/finance.jpg' %}") no-repeat center center;
+    background-size: cover;
+    filter: brightness(50%); /* dims the background for better contrast */
+    z-index: -1;
+  }
+
+  /* Left section: brand name + tagline */
+  .left-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 5%;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+
+  .left-section h1 {
+    font-size: 3rem;
+    margin: 0 0 0.5rem 0;
+    color: #ffba08; /* highlight color for brand name */
+  }
+
+  .left-section p {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+
+  /* Right section: registration card */
+  .right-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 5%;
+  }
+
+  .registration-card {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Registration heading in #ffba08 */
+  .registration-card h2 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #ffba08;
+  }
+
+  /* Make form fields slightly rounded */
+  .form-control {
+    border-radius: 20px;
+  }
+
+  /* Validation error styles */
+  .is-invalid {
+    border: 1px solid red;
+  }
+
+  .error-message {
+    color: red;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+
+  /* Button styling to match #ffba08 */
+  .btn-primary {
+    background-color: #ffba08 !important;
+    border-color: #ffba08 !important;
+    color: #000 !important;
+    font-weight: 600;
+    border-radius: 20px;
   }
 </style>
-{% endblock %} {% block content %}
-<div class="form-container">
-  <h2>Register</h2>
-  <form id="registerForm" action="{% url 'users:signup' %}" method="POST">
-    {% csrf_token %}
-    <div class="mb-3">
-      <label for="username" class="form-label">Username</label>
-      <input
-        type="text"
-        class="form-control"
-        id="username"
-        name="username"
-        required
-      />
-      <div class="invalid-feedback">Please enter a username.</div>
+{% endblock extra_css %}
+
+{% block content %}
+
+  <!-- Left: Finance Buddy brand + tagline -->
+  <div class="left-section">
+    <h1>Finance Buddy</h1>
+    <p>Your financial journey begins here.</p>
+  </div>
+
+  <!-- Right: Registration form card -->
+  <div class="right-section">
+    <div class="registration-card">
+      <h2>Registration</h2>
+      <form id="registrationForm" method="POST" novalidate>
+        {% csrf_token %}
+
+        <!-- Full Name -->
+        <div class="mb-3">
+          <label for="fullName" class="form-label">Full Name</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            id="fullName" 
+            name="username" 
+            required
+          >
+          <div id="fullNameError" class="error-message"></div>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input 
+            type="email" 
+            class="form-control" 
+            id="email" 
+            name="email" 
+            required
+          >
+          <div id="emailError" class="error-message"></div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <input 
+            type="password" 
+            class="form-control" 
+            id="password" 
+            name="password" 
+            required
+          >
+          <div id="passwordError" class="error-message"></div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-3">
+          <label for="confirmPassword" class="form-label">Confirm Password</label>
+          <input 
+            type="password" 
+            class="form-control" 
+            id="confirmPassword" 
+            name="confirmPassword" 
+            required
+          >
+          <div id="confirmPasswordError" class="error-message"></div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary">Register</button>
+        </div>
+      </form>
+
+      <!-- Login link -->
+      <p class="text-center mt-3">
+        Already have an account?
+        <a href="{% url 'users:login' %}" style="color: #ffba08; font-weight: 600;">Login</a>
+      </p>
     </div>
-    <div class="mb-3">
-      <label for="email" class="form-label">Email address</label>
-      <input
-        type="email"
-        class="form-control"
-        id="email"
-        name="email"
-        required
-      />
-      <div class="invalid-feedback">Please enter a valid email address.</div>
-    </div>
-    <div class="mb-3">
-      <label for="password" class="form-label">Password</label>
-      <input
-        type="password"
-        class="form-control"
-        id="password"
-        name="password"
-        required
-      />
-      <div class="invalid-feedback">Password is required.</div>
-    </div>
-    <div class="mb-3">
-      <label for="confirmPassword" class="form-label">Confirm Password</label>
-      <input
-        type="password"
-        class="form-control"
-        id="confirmPassword"
-        name="confirmPassword"
-        required
-      />
-      <div class="invalid-feedback">Passwords must match.</div>
-    </div>
-    <div class="d-grid">
-      <button type="submit" class="btn btn-primary">Register</button>
-    </div>
-  </form>
-  <p class="text-center mt-3">
-    Already have an account? <a href="{% url "users:login" %}" class="text-primary">Login</a>
-  </p>
+  </div>
 </div>
-{% endblock %} {% block extra_js%}
+{% endblock content %}
+
+{% block extra_js %}
 <script>
-  document
-    .getElementById("registerForm")
-    .addEventListener("submit", function (event) {
-      event.preventDefault();
-      const username = document.getElementById("username");
-      const email = document.getElementById("email");
-      const password = document.getElementById("password");
-      const confirmPassword = document.getElementById("confirmPassword");
 
-      if (!username.checkValidity()) {
-        username.classList.add("is-invalid");
-      } else {
-        username.classList.remove("is-invalid");
-      }
+document.getElementById('registrationForm').addEventListener('submit', function(event) {
+  event.preventDefault();
 
-      if (!email.checkValidity()) {
-        email.classList.add("is-invalid");
-      } else {
-        email.classList.remove("is-invalid");
-      }
+  let isValid = true;
 
-      if (!password.checkValidity()) {
-        password.classList.add("is-invalid");
-      } else {
-        password.classList.remove("is-invalid");
-      }
+  // Fields
+  const fullName = document.getElementById('fullName');
+  const email = document.getElementById('email');
+  const password = document.getElementById('password');
+  const confirmPassword = document.getElementById('confirmPassword');
 
-      if (password.value !== confirmPassword.value) {
-        confirmPassword.classList.add("is-invalid");
-      } else {
-        confirmPassword.classList.remove("is-invalid");
-      }
+  // Error message divs
+  const fullNameError = document.getElementById('fullNameError');
+  const emailError = document.getElementById('emailError');
+  const passwordError = document.getElementById('passwordError');
+  const confirmPasswordError = document.getElementById('confirmPasswordError');
 
-      if (
-        username.checkValidity() &&
-        email.checkValidity() &&
-        password.checkValidity() &&
-        password.value === confirmPassword.value
-      ) {
-        alert("Registration successful!");
-        document.getElementById("registerForm").submit();
-      }
-    });
+  // Reset any previous errors
+  [fullName, email, password, confirmPassword].forEach(field => {
+    field.classList.remove('is-invalid');
+  });
+  [fullNameError, emailError, passwordError, confirmPasswordError].forEach(div => {
+    div.textContent = '';
+  });
+
+  // Validate Full Name
+  if (!fullName.value.trim()) {
+    fullNameError.textContent = 'Please enter your full name.';
+    fullName.classList.add('is-invalid');
+    isValid = false;
+  }
+
+  // Validate Email
+  if (!email.value.trim()) {
+    emailError.textContent = 'Please enter your email address.';
+    email.classList.add('is-invalid');
+    isValid = false;
+  } else if (!email.checkValidity()) {
+    emailError.textContent = 'Please enter a valid email address.';
+    email.classList.add('is-invalid');
+    isValid = false;
+  }
+
+  // Validate Password
+  if (!password.value.trim()) {
+    passwordError.textContent = 'Please enter a password.';
+    password.classList.add('is-invalid');
+    isValid = false;
+  }
+
+  // Validate Confirm Password
+  if (!confirmPassword.value.trim()) {
+    confirmPasswordError.textContent = 'Please confirm your password.';
+    confirmPassword.classList.add('is-invalid');
+    isValid = false;
+  } else if (password.value.trim() && confirmPassword.value.trim() && password.value !== confirmPassword.value) {
+    confirmPasswordError.textContent = 'Passwords do not match.';
+    confirmPassword.classList.add('is-invalid');
+    isValid = false;
+  }
+
+  // If form is valid, submit
+  if (isValid) {
+    this.submit();
+  }
+});
 </script>
-
-{% endblock %}
+{% endblock extra_js %}
