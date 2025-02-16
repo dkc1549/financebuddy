@@ -14,3 +14,4 @@ class ActivityLog(models.Model):
     record_id = models.IntegerField()
     action_timestamp = models.DateTimeField(auto_now_add=True)
     description = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)

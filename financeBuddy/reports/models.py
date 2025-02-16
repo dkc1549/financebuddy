@@ -7,6 +7,7 @@ class Report(models.Model):
     report_type = models.CharField(max_length=50) # e.g., Income Report, Expense Report
     generated_at = models.DateTimeField(auto_now_add=True)
     file_path = models.FileField(upload_to='reports/')
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
         return f"{self.user.username} - {self.report_type}"

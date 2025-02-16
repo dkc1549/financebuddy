@@ -1,6 +1,6 @@
 {% extends "dashboard/base.html" %}
 
-{% block title %}Category List{% endblock title %}
+{% block title %}Expense Category List{% endblock title %}
 
 {% block content %}
 <div class="container-fluid">
@@ -13,14 +13,6 @@
         <a href="{% url 'finance:add_category' %}" class="btn btn-primary mb-3">+ Add Category</a>
     </div>
     
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">X </button>
-            </div>
-        {% endfor %}
-    {% endif %}
     <table class="table table-bordered">
         <thead>
             <tr>

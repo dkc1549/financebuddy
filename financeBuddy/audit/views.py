@@ -13,7 +13,7 @@ from django.core.paginator import Paginator
 @login_required
 def audit_log_list(request):
     """List all audit logs for the logged-in user."""
-    logs = AuditLog.objects.filter(user=request.user).order_by('-timestamp')
+    logs = AuditLog.objects.filter(user=request.user).order_by('-created_at')
     
     # Pagination
     paginator = Paginator(logs, 10)  # Show 10 logs per page

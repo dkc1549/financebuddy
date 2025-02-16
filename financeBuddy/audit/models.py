@@ -6,7 +6,7 @@ class AuditLog(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     action_type = models.CharField(max_length=50)  # e.g., Login, Password Change
     action_details = models.TextField()
-    timestamp = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self) -> str:
         return f"{self.user.username} - {self.action_type}"
