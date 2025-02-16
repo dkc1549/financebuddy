@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'frontend/base.html' %}
 {% load static %}
 
 {% block extra_css %}
@@ -214,7 +214,6 @@ document.getElementById('loginForm').addEventListener('submit', function(event) 
 
   // If form is valid, submit
   if (isValid) {
-    alert('Login successful!');
     this.submit();
   }
 });

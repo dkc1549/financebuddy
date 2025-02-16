@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'frontend/base.html' %}
 {% load static %}
 
 {% block extra_css %}
@@ -38,6 +38,8 @@
     justify-content: center;
     padding-left: 5%;
     color: #fff;
+    background: rgba(0, 0, 0, 0.6);
+    text-align: center;
   }
 
   .left-section h1 {
@@ -104,9 +106,6 @@
 {% endblock extra_css %}
 
 {% block content %}
-<div class="full-background">
-  <!-- Dimmed background image -->
-  <div class="background-overlay"></div>
 
   <!-- Left: Finance Buddy brand + tagline -->
   <div class="left-section">
@@ -128,7 +127,7 @@
             type="text" 
             class="form-control" 
             id="fullName" 
-            name="fullName" 
+            name="username" 
             required
           >
           <div id="fullNameError" class="error-message"></div>
@@ -145,19 +144,6 @@
             required
           >
           <div id="emailError" class="error-message"></div>
-        </div>
-
-        <!-- Contact Number -->
-        <div class="mb-3">
-          <label for="contactNumber" class="form-label">Contact Number</label>
-          <input 
-            type="text" 
-            class="form-control" 
-            id="contactNumber" 
-            name="contactNumber" 
-            required
-          >
-          <div id="contactNumberError" class="error-message"></div>
         </div>
 
         <!-- Password -->
@@ -204,6 +190,7 @@
 
 {% block extra_js %}
 <script>
+
 document.getElementById('registrationForm').addEventListener('submit', function(event) {
   event.preventDefault();
 
@@ -212,22 +199,20 @@ document.getElementById('registrationForm').addEventListener('submit', function(
   // Fields
   const fullName = document.getElementById('fullName');
   const email = document.getElementById('email');
-  const contactNumber = document.getElementById('contactNumber');
   const password = document.getElementById('password');
   const confirmPassword = document.getElementById('confirmPassword');
 
   // Error message divs
   const fullNameError = document.getElementById('fullNameError');
   const emailError = document.getElementById('emailError');
-  const contactNumberError = document.getElementById('contactNumberError');
   const passwordError = document.getElementById('passwordError');
   const confirmPasswordError = document.getElementById('confirmPasswordError');
 
   // Reset any previous errors
-  [fullName, email, contactNumber, password, confirmPassword].forEach(field => {
+  [fullName, email, password, confirmPassword].forEach(field => {
     field.classList.remove('is-invalid');
   });
-  [fullNameError, emailError, contactNumberError, passwordError, confirmPasswordError].forEach(div => {
+  [fullNameError, emailError, passwordError, confirmPasswordError].forEach(div => {
     div.textContent = '';
   });
 
@@ -246,13 +231,6 @@ document.getElementById('registrationForm').addEventListener('submit', function(
   } else if (!email.checkValidity()) {
     emailError.textContent = 'Please enter a valid email address.';
     email.classList.add('is-invalid');
-    isValid = false;
-  }
-
-  // Validate Contact Number
-  if (!contactNumber.value.trim()) {
-    contactNumberError.textContent = 'Please enter your contact number.';
-    contactNumber.classList.add('is-invalid');
     isValid = false;
   }
 
@@ -276,7 +254,6 @@ document.getElementById('registrationForm').addEventListener('submit', function(
 
   // If form is valid, submit
   if (isValid) {
-    alert('Registration successful!');
     this.submit();
   }
 });

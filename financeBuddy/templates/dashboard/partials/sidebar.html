@@ -42,12 +42,12 @@
     </li>
 
     <!-- Nav Item - Reports -->
-    <li class="nav-item {% if request.path == '/reports/' %}active{% endif %}">
+    {% comment %} <li class="nav-item {% if request.path == '/reports/' %}active{% endif %}">
         <a class="nav-link" href="{% url 'reports:index' %}">
             <i class="fas fa-fw fa-file-alt"></i>
             <span>Reports</span>
         </a>
-    </li>
+    </li> {% endcomment %}
 
     <!-- Divider -->
     <hr class="sidebar-divider">
@@ -55,6 +55,15 @@
     <!-- Heading -->
     <div class="sidebar-heading">Finance</div>
 
+        
+    <!-- Nav Item - Expense Categories -->
+    <li class="nav-item {% if request.path == '/finance/categories/' %}active{% endif %}">
+        <a class="nav-link" href="{% url 'finance:category_list' %}">
+            <i class="fas fa-fw fa-tags"></i>
+            <span>Expense Categories</span>
+        </a>
+    </li>
+    
     <!-- Nav Item - Expenses -->
     <li class="nav-item {% if request.path == '/finance/expenses/' %}active{% endif %}">
         <a class="nav-link" href="{% url 'finance:expense_list' %}">
@@ -63,19 +72,20 @@
         </a>
     </li>
 
+    
+    <!-- Nav Item - Income Categories -->
+    <li class="nav-item {% if request.path == '/finance/categories/' %}active{% endif %}">
+        <a class="nav-link" href="{% url 'finance:category_list' %}">
+            <i class="fas fa-fw fa-tags"></i>
+            <span>Income Categories</span>
+        </a>
+    </li>
+
     <!-- Nav Item - Income -->
     <li class="nav-item {% if request.path == '/finance/incomes/' %}active{% endif %}">
         <a class="nav-link" href="{% url 'finance:income_list' %}">
             <i class="fas fa-fw fa-dollar-sign"></i>
             <span>Income</span>
-        </a>
-    </li>
-
-    <!-- Nav Item - Categories -->
-    <li class="nav-item {% if request.path == '/finance/categories/' %}active{% endif %}">
-        <a class="nav-link" href="{% url 'finance:category_list' %}">
-            <i class="fas fa-fw fa-tags"></i>
-            <span>Categories</span>
         </a>
     </li>
 
@@ -103,12 +113,12 @@
     </li>
 
     <!-- Nav Item - User Settings -->
-    <li class="nav-item {% if request.path == '/settings/' %}active{% endif %}">
+    {% comment %} <li class="nav-item {% if request.path == '/settings/' %}active{% endif %}">
         <a class="nav-link" href="{% url 'settings:user_settings' %}">
             <i class="fas fa-fw fa-cogs"></i>
             <span>Settings</span>
         </a>
-    </li>
+    </li> {% endcomment %}
 
     <!-- Divider -->
     <hr class="sidebar-divider d-none d-md-block">
