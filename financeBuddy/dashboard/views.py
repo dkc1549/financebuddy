@@ -1,81 +1,154 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from finance.models import Expense, Income, ExpenseCategory, IncomeCategory
+from finance.models import Expense, Income, ExpenseCategory, IncomeCategory, MonthlyLimit
 from django.db.models import Sum
 from django.utils.timezone import now
+from django.utils import timezone
 import json
 from decimal import Decimal
+from django.db.models.functions import ExtractMonth
+from django.db.models.functions import TruncMonth
+from datetime import date
 
 # Create your views here.
 
 @login_required
 def overview(request):
-    # Mock data for the dashboard; replace with real analytics
-    # Get total expenses and income from the database
-    total_expense = Expense.objects.filter(user=request.user).aggregate(total=Sum('amount'))['total'] or 0
-    total_income = Income.objects.filter(user=request.user).aggregate(total=Sum('amount'))['total'] or 0
-    
-    
-    # analytics = {
-    #     'total_income': 5000,
-    #     'total_expenses': 3000,
-    #     'savings': 2000,
-    # }
-    # return render(request, 'dashboard/index.html', analytics)
-
     user = request.user
-    current_month = now().month
-    current_year = now().year
-
-    # Calculate total income and expenses
-    income_records = Income.objects.filter(user=user, date__month=current_month, date__year=current_year)
-    expense_records = Expense.objects.filter(user=user, date__month=current_month, date__year=current_year)
-
-    total_income = income_records.aggregate(total=Sum('amount'))['total'] or Decimal(0)
-    total_expenses = expense_records.aggregate(total=Sum('amount'))['total'] or Decimal(0)
-    savings = total_income - total_expenses
+    today = timezone.now().date()
+    current_year = today.year
+    current_month = today.month
+    current_month_name = today.strftime('%B')
     
-    # Convert Decimal to float
-    total_income = float(total_income)
-    total_expenses = float(total_expenses)
-    savings = float(savings)
+    # Get current month's budget
+    try:
+        monthly_limit = MonthlyLimit.objects.get(
+            user=user,
+            month_year__year=current_year,
+            month_year__month=current_month
+        ).monthly_limit
+    except MonthlyLimit.DoesNotExist:
+        monthly_limit = 0
 
-    # Monthly Income & Expenses Trend Data
-    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    monthly_income = [float(Income.objects.filter(user=user, date__month=i).aggregate(total=Sum('amount'))['total'] or 0) for i in range(1, 13)]
-    monthly_expenses = [float(Expense.objects.filter(user=user, date__month=i).aggregate(total=Sum('amount'))['total'] or 0) for i in range(1, 13)]
+    # Ensure monthly_limit is Decimal
+    monthly_limit = Decimal(monthly_limit) if monthly_limit else Decimal(0)
 
-    # Expense Distribution by Category
-    expense_categories = ExpenseCategory.objects.all()
-    expense_category_labels = [category.category_name for category in expense_categories]
-    expense_category_totals = [float(Expense.objects.filter(user=user, category=category).aggregate(total=Sum('amount'))['total'] or 0) for category in expense_categories]
+    # Monthly trends using TruncMonth
+    income_trends = (
+        Income.objects.filter(user=user, date__year=current_year)
+        .annotate(month=TruncMonth('date'))
+        .values('month')
+        .annotate(total=Sum('amount'))
+        .order_by('month')
+    )
+    
+    expense_trends = (
+        Expense.objects.filter(user=user, date__year=current_year)
+        .annotate(month=TruncMonth('date'))
+        .values('month')
+        .annotate(total=Sum('amount'))
+        .order_by('month')
+    )
 
-    # Income Distribution by Category
-    income_categories = IncomeCategory.objects.all()
-    income_category_labels = [category.category_name for category in income_categories]
-    income_category_totals = [float(Income.objects.filter(user=user, category=category).aggregate(total=Sum('amount'))['total'] or 0) for category in income_categories]
+    # Initialize monthly data
+    month_labels = []
+    monthly_income = [0.0] * 12
+    monthly_expenses = [0.0] * 12
+    
+    for month_num in range(1, 13):
+        month_date = date(current_year, month_num, 1)
+        month_labels.append(month_date.strftime('%b'))
+        
+        # Find matching income
+        income_match = next((i for i in income_trends if i['month'].month == month_num), None)
+        if income_match:
+            monthly_income[month_num-1] = float(income_match['total'] or 0)
+        
+        # Find matching expense
+        expense_match = next((e for e in expense_trends if e['month'].month == month_num), None)
+        if expense_match:
+            monthly_expenses[month_num-1] = float(expense_match['total'] or 0)
 
-    # Budget Progress Calculation
-    budget_limit = 50000  # Example limit (change this as needed)
-    budget_usage = (total_expenses / budget_limit) * 100 if budget_limit else 0
+    # Get monthly budgets for the year
+    monthly_budget_data = (
+        MonthlyLimit.objects.filter(user=user, month_year__year=current_year)
+        .annotate(month=ExtractMonth('month_year'))
+        .values('month', 'monthly_limit')
+    )
+    
+    monthly_budgets = [0.0] * 12
+    for budget in monthly_budget_data:
+        monthly_budgets[budget['month']-1] = float(budget['monthly_limit'])
 
+    # Category breakdowns using aggregation
+    expense_categories = (
+        Expense.objects.filter(user=user, date__year=current_year, date__month=current_month)
+        .values('category__category_name')
+        .annotate(total=Sum('amount'))
+        .order_by('-total')
+    )
+    
+    income_categories = (
+        Income.objects.filter(user=user, date__year=current_year, date__month=current_month)
+        .values('category__category_name')
+        .annotate(total=Sum('amount'))
+        .order_by('-total')
+    )
+    
+    # Calculate budget usage safely
+    budget_usage = (Decimal(sum(monthly_expenses)) / monthly_limit * 100) if monthly_limit else Decimal(0)
+    budget_usage = min(budget_usage, Decimal(100))  # Ensure max is 100%
 
-    context = {
-        "total_income": total_income,
-        "total_expenses": total_expenses,
-        "savings": savings,
-        "months": json.dumps(months),
-        "monthly_income": json.dumps(monthly_income),
-        "monthly_expenses": json.dumps(monthly_expenses),
-        "expense_category_labels": json.dumps(expense_category_labels),
-        "expense_category_totals": json.dumps(expense_category_totals),
-        "income_category_labels": json.dumps(income_category_labels),
-        "income_category_totals": json.dumps(income_category_totals),
-        "budget_usage": budget_usage,
+    colors = {
+    'expense': ['#e74a3b', '#4e73df', '#36b9cc', '#1cc88a', '#f6c23e', '#858796'],
+    'income': ['#2e59d9', '#17a673', '#2c9faf', '#fd7e14', '#e83e8c', '#6f42c1'] 
     }
+    
+    expense_colors = ['#e74a3b', '#4e73df', '#36b9cc', '#1cc88a', '#f6c23e', '#858796']
+    income_colors = ['#2e59d9', '#17a673', '#2c9faf', '#fd7e14', '#e83e8c', '#6f42c1']
+    
+    # Pair categories with colors
+    expense_categories_with_colors = list(zip(
+        [c['category__category_name'] for c in expense_categories],
+        expense_colors
+    ))
+
+    income_categories_with_colors = list(zip(
+        [c['category__category_name'] for c in income_categories],
+        income_colors
+    ))
+    
+    # Prepare context
+    context = {
+        'total_income': sum(monthly_income),
+        'total_expenses': sum(monthly_expenses),
+        'savings': sum(monthly_income) - sum(monthly_expenses),
+        'month_labels': json.dumps(month_labels),
+        'monthly_income': monthly_income,
+        'monthly_expenses': monthly_expenses,
+        'monthly_budgets': monthly_budgets,
+        'expense_category_labels': json.dumps([c['category__category_name'] for c in expense_categories]),
+        'expense_category_totals': [float(c['total'] or 0) for c in expense_categories],
+        'income_category_labels': json.dumps([c['category__category_name'] for c in income_categories]),
+        'income_category_totals': [float(c['total'] or 0) for c in income_categories],
+        'monthly_budget': monthly_limit,
+        'budget_usage': float(budget_usage),
+        'current_month_name': current_month_name,
+        'current_year': current_year,
+        'expense_categories': zip(
+        [c['category__category_name'] for c in expense_categories],
+        colors['expense']
+        ),
+        'income_categories': zip(
+            [c['category__category_name'] for c in income_categories],
+            colors['income']
+        ),
+        'expense_categories': expense_categories_with_colors,
+        'income_categories': income_categories_with_colors,
+    }
+    
     return render(request, "dashboard/index.html", context)
-   
-   
+    
 @login_required
 def expense_analysis(request):
     # Mock data for expense analysis
