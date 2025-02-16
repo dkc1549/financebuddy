@@ -9,6 +9,7 @@ class Notification(models.Model):
     sent_at = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=15, default='Sent')
     read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self) -> str:
         return f"{self.user.username} - {self.notification_type}"

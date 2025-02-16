@@ -10,16 +10,6 @@
         <h1 class="text-primary">Add Income</h1>
     </div>
 
-    {% if messages %}
-    <div class="messages mb-3">
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}">
-            {{ message }}
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
-
     <div class="card shadow-sm">
         <div class="card-body">
             <form method="post">
@@ -28,7 +18,7 @@
                 <div class="mb-3">
                     <label for="amount" class="form-label">Amount *</label>
                     <div class="input-group">
-                        <span class="input-group-text">$</span>
+                        <span class="input-group-text">RS</span>
                         <input type="number" 
                                class="form-control" 
                                id="amount" 
@@ -72,7 +62,7 @@
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-plus-circle me-1"></i>Add Income
                     </button>
-                    <a href="{% url 'finance:income_list' %}" class="btn btn-outline-secondary">
+                    <a href="{% url 'finance:income_list' %}" class="mx-2 btn btn-outline-secondary">
                         Cancel
                     </a>
                 </div>

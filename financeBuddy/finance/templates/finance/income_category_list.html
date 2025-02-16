@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Income Category List{% endblock title %}
+
+{% block content %}
+<div class="container-fluid">
+
+    {# Set breadcrumbs before including template #}
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Income Categories</h1>
+        <a href="{% url 'finance:add_income_category' %}" class="btn btn-primary mb-3">+ Add Category</a>
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Category Name</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category in categories %}
+            <tr>
+                <td>{{ category.category_name }}</td>
+                <td>
+                    <a href="{% url 'finance:edit_income_category' category.id %}" class="btn btn-sm btn-warning">Edit</a>
+                    <form action="{% url 'finance:delete_income_category' category.id %}" method="post" class="d-inline-block">
+                        {% csrf_token %}
+                        <button
+                            type="submit"
+                            class="btn btn-sm btn-danger"
+                        >
+                            Delete
+                        </button>
+                        
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">No categories found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock content %}

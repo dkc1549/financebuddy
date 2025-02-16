@@ -6,6 +6,7 @@ class MonthlyLimit(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     month_year = models.DateField()
     monthly_limit = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
         unique_together = ('user', 'month_year')
@@ -15,6 +16,7 @@ class MonthlyLimit(models.Model):
     
 class IncomeCategory(models.Model):
     category_name = models.CharField(max_length=100, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self) -> str:
         return self.category_name
@@ -25,6 +27,7 @@ class Income(models.Model):
     category = models.ForeignKey(IncomeCategory, on_delete=models.CASCADE)
     description = models.TextField(blank=True, null=True)
     date = models.DateField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
         return f"Income of {self.amount} from {self.category} on {self.date}"
@@ -32,6 +35,7 @@ class Income(models.Model):
     
 class ExpenseCategory(models.Model):
     category_name = models.CharField(max_length=50, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     
     def __str__(self) -> str:
@@ -44,6 +48,7 @@ class Expense(models.Model):
     description = models.TextField(blank=True, null=True)
     date = models.DateField(auto_now_add=True)
     is_emergency = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
         return f"Expense of {self.amount} for {self.category} on {self.date}"

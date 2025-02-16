@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import Income, Expense, MonthlyLimit, ExpenseCategory
+from .models import Income, Expense, MonthlyLimit, ExpenseCategory, IncomeCategory
 from datetime import datetime
 from django.urls import reverse
 import decimal
@@ -163,7 +163,7 @@ def add_expense(request):
                 amount=amount,
                 category=category,
                 description=description.strip(),
-                date=timezone.now()  # Add current date if you have a date field
+                date=datetime.now()  # Add current date if you have a date field
             )
 
             messages.success(request, 'Expense added successfully.')
@@ -346,7 +346,7 @@ def delete_monthly_limit(request, pk):
     return redirect('finance:monthly_limit_list')
 
 
-# Categories
+# Expense Categories
 @login_required
 def add_category(request):
     if request.method == 'POST':
@@ -419,3 +419,77 @@ def delete_category(request, pk):
     # Prevent GET requests from reaching this view
     messages.error(request, "Invalid request method.")
     return redirect("finance:category_list")
+
+# Income Categories
+@login_required
+def add_income_category(request):
+    if request.method == 'POST':
+        name = request.POST.get('category_name', '').strip()
+
+        if not name:
+            messages.error(request, 'Category name is required.')
+            return redirect('finance:add_income_category')
+
+        if IncomeCategory.objects.filter(category_name=name).exists():
+            messages.error(request, 'Category already exists.')
+        else:
+            IncomeCategory.objects.create(category_name=name)
+            messages.success(request, 'Category added successfully.')
+
+        return redirect('finance:income_category_list')
+
+    breadcrumbs = [
+        {'name': 'Categories', 'url': reverse('finance:income_category_list')},
+        {'name': 'Add Category', 'url': request.path}
+    ]
+    
+    return render(request, 'finance/add_income_category.html', {'breadcrumbs': breadcrumbs})
+
+@login_required
+def income_category_list(request):
+    categories = IncomeCategory.objects.all().order_by('category_name')
+    
+    breadcrumbs = [{'name': 'Categories', 'url': reverse('finance:income_category_list')}]
+    
+    return render(request, 'finance/income_category_list.html', {'categories': categories, 'breadcrumbs': breadcrumbs})
+
+
+@login_required
+def edit_income_category(request, pk):
+    category = get_object_or_404(IncomeCategory, pk=pk)
+
+    if request.method == 'POST':
+        name = request.POST.get('name').strip()
+
+        if not name:
+            messages.error(request, 'Category name is required.')
+            return redirect('finance:edit_income_category', pk=pk)
+
+        if not IncomeCategory.objects.filter(category_name=name).exclude(pk=pk).exists():
+            category.category_name = name
+            category.save()
+            messages.success(request, 'Category updated successfully.')
+        else:
+            messages.error(request, 'Category name already exists.')
+
+        return redirect('finance:income_category_list')
+
+    breadcrumbs = [
+        {'name': 'Categories', 'url': reverse('finance:income_category_list')},
+        {'name': 'Edit Category', 'url': request.path}
+    ]
+    
+    return render(request, 'finance/edit_income_category.html', {'category': category, 'breadcrumbs': breadcrumbs})
+
+@login_required
+def delete_income_category(request, pk):
+    category = get_object_or_404(IncomeCategory, pk=pk)
+
+    if request.method == "POST":
+        category.delete()
+        messages.success(request, "Category deleted successfully.")
+        return redirect("finance:income_category_list")
+
+    # Prevent GET requests from reaching this view
+    messages.error(request, "Invalid request method.")
+    return redirect("finance:income_category_list")

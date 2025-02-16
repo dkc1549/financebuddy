@@ -13,14 +13,6 @@
         <a href="{% url 'finance:add_monthly_limit' %}" class="btn btn-primary">+ Add Monthly Limit</a>
     </div>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
-
     <table class="table table-bordered">
         <thead>
             <tr>

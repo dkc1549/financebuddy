@@ -57,7 +57,7 @@
 
         
     <!-- Nav Item - Expense Categories -->
-    <li class="nav-item {% if request.path == '/finance/categories/' %}active{% endif %}">
+    <li class="nav-item {% if request.path == '/finance/expense/categories/' %}active{% endif %}">
         <a class="nav-link" href="{% url 'finance:category_list' %}">
             <i class="fas fa-fw fa-tags"></i>
             <span>Expense Categories</span>
@@ -74,8 +74,8 @@
 
     
     <!-- Nav Item - Income Categories -->
-    <li class="nav-item {% if request.path == '/finance/categories/' %}active{% endif %}">
-        <a class="nav-link" href="{% url 'finance:category_list' %}">
+    <li class="nav-item {% if request.path == '/finance/income/categories/' %}active{% endif %}">
+        <a class="nav-link" href="{% url 'finance:income_category_list' %}">
             <i class="fas fa-fw fa-tags"></i>
             <span>Income Categories</span>
         </a>

@@ -23,9 +23,15 @@ urlpatterns = [
     path('monthly-limits/<int:pk>/edit/', views.edit_monthly_limit, name='edit_monthly_limit'),
     path('monthly-limits/<int:pk>/delete/', views.delete_monthly_limit, name='delete_monthly_limit'),
 
-    # Category URLs
-    path('categories/', views.category_list, name='category_list'),
-    path('categories/add/', views.add_category, name='add_category'),
-    path('categories/<int:pk>/edit/', views.edit_category, name='edit_category'),
-    path('categories/<int:pk>/delete/', views.delete_category, name='delete_category'),
+    # Expense Category URLs
+    path('expense/categories/', views.category_list, name='category_list'),
+    path('expense/categories/add/', views.add_category, name='add_category'),
+    path('expense/categories/<int:pk>/edit/', views.edit_category, name='edit_category'),
+    path('expense/categories/<int:pk>/delete/', views.delete_category, name='delete_category'),
+
+    # Income Category URLs
+    path('income/categories/', views.income_category_list, name='income_category_list'),
+    path('income/categories/add/', views.add_income_category, name='add_income_category'),
+    path('income/categories/<int:pk>/edit/', views.edit_income_category, name='edit_income_category'),
+    path('income/categories/<int:pk>/delete/', views.delete_income_category, name='delete_income_category'),
 ]

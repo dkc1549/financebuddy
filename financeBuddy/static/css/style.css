@@ -4,6 +4,7 @@ body {
 }
 .message{
     position: absolute;
+    z-index: 9999;
 }
 .form-container {
     max-width: 400px;
