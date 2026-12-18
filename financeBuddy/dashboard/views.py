@@ -135,6 +135,7 @@ def overview(request):
         'budget_usage': float(budget_usage),
         'current_month_name': current_month_name,
         'current_year': current_year,
+        'budget_remaining': sum(monthly_income or [0]) - sum(monthly_expenses or [0]),
         'expense_categories': zip(
         [c['category__category_name'] for c in expense_categories],
         colors['expense']
