@@ -1,10 +1,8 @@
-{% extends 'frontend/base.html' %}
-{% load static %}
-
-{% block extra_css %}
+{% extends 'frontend/base.html' %} {% load static %} {% block extra_css %}
 <style>
   /* Ensure body/html take full height */
-  html, body {
+  html,
+  body {
     margin: 0;
     padding: 0;
     height: 100%;
@@ -22,7 +20,10 @@
   /* Background image with reduced opacity using an overlay */
   .background-overlay-inner {
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     background: url("{% static 'images/finance.jpg' %}") no-repeat center center;
     background-size: cover;
     filter: brightness(50%); /* Reduce brightness (opacity effect) */
@@ -71,7 +72,10 @@
   .right-section::before {
     content: "";
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     background: rgba(0, 0, 0, 0.6); /* Dark overlay for readability */
     z-index: 0;
   }
@@ -111,10 +115,55 @@
     color: #000 !important;
     font-weight: 600;
   }
-</style>
-{% endblock extra_css %}
 
-{% block content %}
+  /* Make layout stack on smaller screens */
+  @media (max-width: 992px) {
+    .full-background {
+      flex-direction: column;
+    }
+
+    .left-section,
+    .right-section {
+      flex: none;
+      width: 100%;
+      height: auto;
+    }
+
+    .login-card {
+      margin: 2rem auto;
+      height: auto;
+      padding: 2rem;
+    }
+
+    .right-section {
+      padding: 2rem 1rem;
+    }
+
+    .quote-container h1 {
+      font-size: 2rem;
+    }
+
+    .quote-container p {
+      font-size: 1rem;
+    }
+  }
+
+  /* Slight tweak for very small screens */
+  @media (max-width: 576px) {
+    .login-card {
+      padding: 1.5rem;
+    }
+
+    .quote-container h1 {
+      font-size: 1.7rem;
+    }
+
+    .quote-container p {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+{% endblock extra_css %} {% block content %}
 <div class="full-background">
   <!-- Background overlay -->
   <div class="background-overlay"></div>
@@ -129,26 +178,26 @@
         <!-- Email Field -->
         <div class="mb-3">
           <label for="email" class="form-label">Email address</label>
-          <input 
-            type="email" 
-            class="form-control" 
-            id="email" 
-            name="email" 
+          <input
+            type="email"
+            class="form-control"
+            id="email"
+            name="email"
             required
-          >
+          />
           <div id="emailError" class="error-message"></div>
         </div>
 
         <!-- Password Field -->
         <div class="mb-3">
           <label for="password" class="form-label">Password</label>
-          <input 
-            type="password" 
-            class="form-control" 
-            id="password" 
-            name="password" 
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            name="password"
             required
-          >
+          />
           <div id="passwordError" class="error-message"></div>
         </div>
 
@@ -161,7 +210,11 @@
       <!-- Register Link -->
       <p class="text-center mt-3">
         Don't have an account?
-        <a href="{% url 'users:signup' %}" style="color: #ffba08; font-weight: 600;">Register</a>
+        <a
+          href="{% url 'users:signup' %}"
+          style="color: #ffba08; font-weight: 600"
+          >Register</a
+        >
       </p>
     </div>
   </div>
@@ -174,48 +227,48 @@
     </div>
   </div>
 </div>
-{% endblock content %}
-
-{% block extra_js %}
+{% endblock content %} {% block extra_js %}
 <script>
-document.getElementById('loginForm').addEventListener('submit', function(event) {
-  event.preventDefault();
-  
-  let isValid = true;
+  document
+    .getElementById("loginForm")
+    .addEventListener("submit", function (event) {
+      event.preventDefault();
 
-  const email = document.getElementById('email');
-  const emailError = document.getElementById('emailError');
-  const password = document.getElementById('password');
-  const passwordError = document.getElementById('passwordError');
+      let isValid = true;
 
-  // Reset previous errors
-  emailError.textContent = '';
-  passwordError.textContent = '';
-  email.classList.remove('is-invalid');
-  password.classList.remove('is-invalid');
+      const email = document.getElementById("email");
+      const emailError = document.getElementById("emailError");
+      const password = document.getElementById("password");
+      const passwordError = document.getElementById("passwordError");
 
-  // Validate Email
-  if (!email.value.trim()) {
-    emailError.textContent = 'Please enter your email address.';
-    email.classList.add('is-invalid');
-    isValid = false;
-  } else if (!email.checkValidity()) {
-    emailError.textContent = 'Please enter a valid email address.';
-    email.classList.add('is-invalid');
-    isValid = false;
-  }
+      // Reset previous errors
+      emailError.textContent = "";
+      passwordError.textContent = "";
+      email.classList.remove("is-invalid");
+      password.classList.remove("is-invalid");
 
-  // Validate Password
-  if (!password.value.trim()) {
-    passwordError.textContent = 'Please enter your password.';
-    password.classList.add('is-invalid');
-    isValid = false;
-  }
+      // Validate Email
+      if (!email.value.trim()) {
+        emailError.textContent = "Please enter your email address.";
+        email.classList.add("is-invalid");
+        isValid = false;
+      } else if (!email.checkValidity()) {
+        emailError.textContent = "Please enter a valid email address.";
+        email.classList.add("is-invalid");
+        isValid = false;
+      }
 
-  // If form is valid, submit
-  if (isValid) {
-    this.submit();
-  }
-});
+      // Validate Password
+      if (!password.value.trim()) {
+        passwordError.textContent = "Please enter your password.";
+        password.classList.add("is-invalid");
+        isValid = false;
+      }
+
+      // If form is valid, submit
+      if (isValid) {
+        this.submit();
+      }
+    });
 </script>
 {% endblock extra_js %}

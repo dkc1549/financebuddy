@@ -5,7 +5,7 @@ import openpyxl
 import csv
 from django.http import HttpResponse
 from reportlab.pdfgen import canvas
-from finance.models import Expense, Income, ExpenseCategory
+from finance.models import Expense, Income, ExpenseCategory, IncomeCategory
 
 # Create your views here.
 @login_required
@@ -36,9 +36,9 @@ def download_report(request, file_type, model_type):
         filename = "user_expenses"
     elif model_type == "income":
         queryset = Income.objects.filter(user=request.user)
-        headers = ["SN", "Amount", "Source", "Description", "Date"]
+        headers = ["SN", "Amount", "Category", "Description", "Date"]
         data = [
-            [index, obj.amount, obj.source if obj.source else "N/A", obj.description, obj.date.strftime('%Y-%m-%d')]
+            [index, obj.amount, obj.category.category_name if obj.category else "N/A", obj.description, obj.date.strftime('%Y-%m-%d')]
             for index, obj in enumerate(queryset, start=1)
         ]
         filename = "user_income"
