@@ -1,0 +1,35 @@
+{% extends 'dashboard/base.html' %}
+{% load humanize %}
+{% load alert_filters %}
+
+{% block title %}Alert Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Alert Details</h1>
+        <a href="{% url 'alerts:index' %}" class="btn btn-secondary">Back to Alerts</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p><strong>Status:</strong>
+                <span class="badge bg-{{ alert.status|alert_badge }}">{{ alert.get_status_display }}</span>
+            </p>
+            <p><strong>Message:</strong> {{ alert.message }}</p>
+            <p><strong>Week of:</strong> {{ alert.week_start|date:"F j, Y" }}</p>
+            <p><strong>Created:</strong> {{ alert.created_at|naturaltime }}</p>
+            <p><strong>Read:</strong> {{ alert.read|yesno:"Yes,No" }}</p>
+
+            <form method="post" action="{% url 'alerts:manage_alert' alert.pk %}" class="d-inline"
+                  onsubmit="return confirm('Delete this alert?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <button type="submit" class="btn btn-danger">Delete Alert</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

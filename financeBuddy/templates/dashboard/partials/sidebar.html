@@ -8,122 +8,131 @@
         <div class="sidebar-brand-text mx-3">Finance Buddy</div>
     </a>
 
-    <!-- Divider -->
     <hr class="sidebar-divider my-0">
 
-    <!-- Nav Item - Dashboard -->
-    <li class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
+    <li class="nav-item {% if request.resolver_match.url_name == 'overview' %}active{% endif %}">
         <a class="nav-link" href="{% url 'dashboard:overview' %}">
             <i class="fas fa-fw fa-tachometer-alt"></i>
             <span>Dashboard</span>
         </a>
     </li>
 
-    <!-- Divider -->
     <hr class="sidebar-divider">
-
-    <!-- Heading -->
     <div class="sidebar-heading">Manage</div>
 
-    <!-- Nav Item - Alerts -->
-    <li class="nav-item {% if request.path == '/alerts/' %}active{% endif %}">
+    <li class="nav-item {% if request.resolver_match.url_name == 'index' and 'alerts' in request.path %}active{% endif %}">
         <a class="nav-link" href="{% url 'alerts:index' %}">
             <i class="fas fa-fw fa-bell"></i>
             <span>Alerts</span>
         </a>
     </li>
 
-    <!-- Nav Item - Audit Logs -->
-    <li class="nav-item {% if request.path == '/audit/' %}active{% endif %}">
+    <li class="nav-item {% if 'notifications' in request.path %}active{% endif %}">
+        <a class="nav-link" href="{% url 'notifications:notification_list' %}">
+            <i class="fas fa-fw fa-envelope"></i>
+            <span>Notifications</span>
+        </a>
+    </li>
+
+    <li class="nav-item {% if 'audit' in request.path %}active{% endif %}">
         <a class="nav-link" href="{% url 'audit:index' %}">
             <i class="fas fa-fw fa-history"></i>
             <span>Audit Logs</span>
         </a>
     </li>
 
-    <!-- Nav Item - Reports -->
-    {% comment %} <li class="nav-item {% if request.path == '/reports/' %}active{% endif %}">
+    <li class="nav-item {% if 'logs' in request.path %}active{% endif %}">
+        <a class="nav-link" href="{% url 'logs:index' %}">
+            <i class="fas fa-fw fa-list"></i>
+            <span>Activity Logs</span>
+        </a>
+    </li>
+
+    <li class="nav-item {% if 'reports' in request.path %}active{% endif %}">
         <a class="nav-link" href="{% url 'reports:index' %}">
             <i class="fas fa-fw fa-file-alt"></i>
             <span>Reports</span>
         </a>
-    </li> {% endcomment %}
+    </li>
 
-    <!-- Divider -->
     <hr class="sidebar-divider">
-
-    <!-- Heading -->
     <div class="sidebar-heading">Finance</div>
 
-        
-    <!-- Nav Item - Expense Categories -->
-    <li class="nav-item {% if request.path == '/finance/expense/categories/' %}active{% endif %}">
+    <li class="nav-item {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}">
         <a class="nav-link" href="{% url 'finance:category_list' %}">
             <i class="fas fa-fw fa-tags"></i>
             <span>Expense Categories</span>
         </a>
     </li>
-    
-    <!-- Nav Item - Expenses -->
-    <li class="nav-item {% if request.path == '/finance/expenses/' %}active{% endif %}">
+
+    <li class="nav-item {% if request.resolver_match.url_name == 'expense_list' or request.resolver_match.url_name == 'add_expense' or request.resolver_match.url_name == 'edit_expense' %}active{% endif %}">
         <a class="nav-link" href="{% url 'finance:expense_list' %}">
             <i class="fas fa-fw fa-money-bill-wave"></i>
             <span>Expenses</span>
         </a>
     </li>
 
-    
-    <!-- Nav Item - Income Categories -->
-    <li class="nav-item {% if request.path == '/finance/income/categories/' %}active{% endif %}">
+    <li class="nav-item {% if request.resolver_match.url_name == 'expense_analysis' %}active{% endif %}">
+        <a class="nav-link" href="{% url 'dashboard:expense_analysis' %}">
+            <i class="fas fa-fw fa-chart-pie"></i>
+            <span>Expense Analysis</span>
+        </a>
+    </li>
+
+    <li class="nav-item {% if request.resolver_match.url_name == 'income_category_list' %}active{% endif %}">
         <a class="nav-link" href="{% url 'finance:income_category_list' %}">
             <i class="fas fa-fw fa-tags"></i>
             <span>Income Categories</span>
         </a>
     </li>
 
-    <!-- Nav Item - Income -->
-    <li class="nav-item {% if request.path == '/finance/incomes/' %}active{% endif %}">
+    <li class="nav-item {% if request.resolver_match.url_name == 'income_list' or request.resolver_match.url_name == 'add_income' or request.resolver_match.url_name == 'edit_income' %}active{% endif %}">
         <a class="nav-link" href="{% url 'finance:income_list' %}">
             <i class="fas fa-fw fa-dollar-sign"></i>
             <span>Income</span>
         </a>
     </li>
 
-    <!-- Nav Item - Monthly Limits -->
-    <li class="nav-item {% if request.path == '/finance/monthly-limits/' %}active{% endif %}">
-        <a class="nav-link" href="{% url 'finance:monthly_limit_list' %}">
+    <li class="nav-item {% if request.resolver_match.url_name == 'income_analysis' %}active{% endif %}">
+        <a class="nav-link" href="{% url 'dashboard:income_analysis' %}">
             <i class="fas fa-fw fa-chart-line"></i>
+            <span>Income Analysis</span>
+        </a>
+    </li>
+
+    <li class="nav-item {% if 'monthly-limits' in request.path %}active{% endif %}">
+        <a class="nav-link" href="{% url 'finance:monthly_limit_list' %}">
+            <i class="fas fa-fw fa-bullseye"></i>
             <span>Monthly Limits</span>
         </a>
     </li>
 
-
-    <!-- Divider -->
     <hr class="sidebar-divider">
+    <div class="sidebar-heading">Account</div>
 
-    <!-- Heading -->
-    <div class="sidebar-heading">User Settings</div>
-
-    <!-- Nav Item - User Profile -->
-    <li class="nav-item {% if request.path == '/users/profile/' %}active{% endif %}">
+    <li class="nav-item {% if 'profile' in request.path and 'change-password' not in request.path %}active{% endif %}">
         <a class="nav-link" href="{% url 'users:profile' %}">
             <i class="fas fa-fw fa-user"></i>
             <span>Profile</span>
         </a>
     </li>
 
-    <!-- Nav Item - User Settings -->
-    {% comment %} <li class="nav-item {% if request.path == '/settings/' %}active{% endif %}">
+    <li class="nav-item {% if 'change-password' in request.path %}active{% endif %}">
+        <a class="nav-link" href="{% url 'users:change_password' %}">
+            <i class="fas fa-fw fa-key"></i>
+            <span>Change Password</span>
+        </a>
+    </li>
+
+    <li class="nav-item {% if 'settings' in request.path %}active{% endif %}">
         <a class="nav-link" href="{% url 'settings:user_settings' %}">
             <i class="fas fa-fw fa-cogs"></i>
             <span>Settings</span>
         </a>
-    </li> {% endcomment %}
+    </li>
 
-    <!-- Divider -->
     <hr class="sidebar-divider d-none d-md-block">
 
-    <!-- Sidebar Toggler (Sidebar) -->
     <div class="text-center d-none d-md-inline">
         <button class="rounded-circle border-0" id="sidebarToggle"></button>
     </div>

@@ -1,0 +1,48 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Monthly Limits{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Monthly Limits</h1>
+        <a href="{% url 'finance:add_monthly_limit' %}" class="btn btn-primary">+ Add Monthly Limit</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Limit</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for limit in limits %}
+                    <tr>
+                        <td>{{ limit.month_year|date:"F Y" }}</td>
+                        <td>Rs {{ limit.monthly_limit }}</td>
+                        <td>
+                            <a href="{% url 'finance:edit_monthly_limit' limit.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                            <form action="{% url 'finance:delete_monthly_limit' limit.pk %}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Delete this monthly limit?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">No monthly limits found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

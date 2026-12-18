@@ -1,0 +1,47 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Integrations{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Integrations</h1>
+        <a href="{% url 'integrations:connect_integration' %}" class="btn btn-primary">Connect Integration</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Provider</th>
+                        <th>Connected At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for integration in integrations %}
+                    <tr>
+                        <td>{{ integration.provider_name }}</td>
+                        <td>{{ integration.connected_at }}</td>
+                        <td>
+                            <form action="{% url 'integrations:disconnect_integration' integration.id %}" method="post" class="d-inline"
+                                  onsubmit="return confirm('Disconnect this integration?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger">Disconnect</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">No integrations connected.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
