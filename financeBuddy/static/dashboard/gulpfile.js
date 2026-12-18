@@ -1,16 +1,17 @@
 "use strict";
 
 // Load plugins
-const autoprefixer = require("gulp-autoprefixer");
+const fs = require("fs");
+const path = require("path");
+const { rm } = require("fs/promises");
+const autoprefixer = require("gulp-autoprefixer").default;
 const browsersync = require("browser-sync").create();
 const cleanCSS = require("gulp-clean-css");
-const del = require("del");
 const gulp = require("gulp");
 const header = require("gulp-header");
-const merge = require("merge-stream");
 const plumber = require("gulp-plumber");
 const rename = require("gulp-rename");
-const sass = require("gulp-sass");
+const sass = require("gulp-sass")(require("sass"));
 const uglify = require("gulp-uglify");
 
 // Load package.json for banner
@@ -44,40 +45,49 @@ function browserSyncReload(done) {
 
 // Clean vendor
 function clean() {
-  return del(["./vendor/"]);
+  return rm("./vendor/", { recursive: true, force: true });
+}
+
+// Copy files recursively, optionally filtering files
+function copyFiles(srcDir, destDir, filter = () => true, recursive = true) {
+  fs.mkdirSync(destDir, { recursive: true });
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const src = path.join(srcDir, entry.name);
+    const dest = path.join(destDir, entry.name);
+    if (entry.isDirectory()) {
+      if (recursive) {
+        copyFiles(src, dest, filter, recursive);
+      }
+    } else if (filter(entry.name, src)) {
+      fs.copyFileSync(src, dest);
+    }
+  }
 }
 
 // Bring third party dependencies from node_modules into vendor directory
-function modules() {
+async function modules() {
   // Bootstrap JS
-  var bootstrapJS = gulp.src('./node_modules/bootstrap/dist/js/*')
-    .pipe(gulp.dest('./vendor/bootstrap/js'));
+  copyFiles('./node_modules/bootstrap/dist/js', './vendor/bootstrap/js');
   // Bootstrap SCSS
-  var bootstrapSCSS = gulp.src('./node_modules/bootstrap/scss/**/*')
-    .pipe(gulp.dest('./vendor/bootstrap/scss'));
+  copyFiles('./node_modules/bootstrap/scss', './vendor/bootstrap/scss');
   // ChartJS
-  var chartJS = gulp.src('./node_modules/chart.js/dist/*.js')
-    .pipe(gulp.dest('./vendor/chart.js'));
+  copyFiles('./node_modules/chart.js/dist', './vendor/chart.js',
+    (name) => name.endsWith('.js'));
   // dataTables
-  var dataTables = gulp.src([
-      './node_modules/datatables.net/js/*.js',
-      './node_modules/datatables.net-bs4/js/*.js',
-      './node_modules/datatables.net-bs4/css/*.css'
-    ])
-    .pipe(gulp.dest('./vendor/datatables'));
+  copyFiles('./node_modules/datatables.net/js', './vendor/datatables',
+    (name) => name.endsWith('.js') && name !== 'jquery.js');
+  copyFiles('./node_modules/datatables.net-bs4/js', './vendor/datatables',
+    (name) => name.endsWith('.js'));
+  copyFiles('./node_modules/datatables.net-bs4/css', './vendor/datatables',
+    (name) => name.endsWith('.css'));
   // Font Awesome
-  var fontAwesome = gulp.src('./node_modules/@fortawesome/**/*')
-    .pipe(gulp.dest('./vendor'));
+  copyFiles('./node_modules/@fortawesome/fontawesome-free', './vendor/fontawesome-free');
   // jQuery Easing
-  var jqueryEasing = gulp.src('./node_modules/jquery.easing/*.js')
-    .pipe(gulp.dest('./vendor/jquery-easing'));
+  copyFiles('./node_modules/jquery.easing', './vendor/jquery-easing',
+    (name) => name.endsWith('.js'), false);
   // jQuery
-  var jquery = gulp.src([
-      './node_modules/jquery/dist/*',
-      '!./node_modules/jquery/dist/core.js'
-    ])
-    .pipe(gulp.dest('./vendor/jquery'));
-  return merge(bootstrapJS, bootstrapSCSS, chartJS, dataTables, fontAwesome, jquery, jqueryEasing);
+  copyFiles('./node_modules/jquery/dist', './vendor/jquery',
+    (name) => name !== 'core.js');
 }
 
 // CSS task
