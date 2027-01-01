@@ -1,0 +1,22 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Audit Log Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Audit Log Details</h1>
+        <a href="{% url 'audit:index' %}" class="btn btn-secondary">Back to Audit Logs</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p><strong>Action Type:</strong> {{ log.action_type }}</p>
+            <p><strong>Details:</strong> {{ log.action_details }}</p>
+            <p><strong>Timestamp:</strong> {{ log.created_at }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

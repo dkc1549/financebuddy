@@ -6,16 +6,30 @@ __pycache__/
 
 # Virtual environment
 .myenv/
+.venv/
+
+# Environment
+.env
+.env.*
+!.env.example
 
 # Django
 *.log
 *.pot
-*.pyc
 db.sqlite3
 media/
+staticfiles/
 
-# VS Code
+# Node / frontend assets
+node_modules/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
 .vscode/
+.idea/
 
-# MacOS
+# OS
 .DS_Store
+Thumbs.db

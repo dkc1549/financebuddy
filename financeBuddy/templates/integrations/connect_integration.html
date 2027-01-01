@@ -1,0 +1,23 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Connect Integration{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Connect Integration</h1>
+        <a href="{% url 'integrations:integration_list' %}" class="btn btn-secondary">Back to Integrations</a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <p class="mb-0">
+                External provider connections (for example Google Calendar) are not configured yet.
+                This section is reserved for future OAuth integrations.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

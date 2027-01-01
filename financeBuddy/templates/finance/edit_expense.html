@@ -1,0 +1,47 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Edit Expense{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'dashboard/partials/breadcrumb.html' %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Edit Expense</h1>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="amount" class="form-label">Amount *</label>
+                    <input type="number" class="form-control" id="amount" name="amount"
+                           value="{{ expense.amount }}" step="0.01" min="0.01" required>
+                </div>
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category *</label>
+                    <input type="text" class="form-control" id="category" name="category"
+                           list="categories" value="{{ expense.category.category_name|default:'' }}" required>
+                    <datalist id="categories">
+                        {% for category in categories %}
+                            <option value="{{ category.category_name }}">
+                        {% endfor %}
+                    </datalist>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="3">{{ expense.description }}</textarea>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="is_emergency" name="is_emergency"
+                           {% if expense.is_emergency %}checked{% endif %}>
+                    <label class="form-check-label" for="is_emergency">Mark as emergency expense</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a href="{% url 'finance:expense_list' %}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
